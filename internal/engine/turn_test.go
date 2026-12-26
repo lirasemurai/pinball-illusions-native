@@ -44,6 +44,11 @@ func TestTurn(t *testing.T) {
 	e.nextTurn()
 	e.nextTurn()
 	check(hostabi.TurnNone, false)
+	hostabi.SetTurn(e, hostabi.TurnLeft) // by a program around the game
+	check(hostabi.TurnLeft, true)
+	hostabi.SetTurn(e, hostabi.TurnLeft)
+	hostabi.SetTurn(e, hostabi.TurnNone)
+	check(hostabi.TurnNone, false)
 }
 
 func TestTurnOption(t *testing.T) {

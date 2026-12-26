@@ -36,9 +36,8 @@ func (e *Engine) optionRows() []port.Setting {
 	}
 	if e.turnSupported {
 		turn, whole := e.turn, e.fullTable
-		names := []string{"OFF", "90 RIGHT", "90 LEFT"}
 		rows = append(rows, port.Setting{Name: "ROTATE", Next: e.nextTurn,
-			Value: func() string { return names[e.turn] },
+			Value: func() string { return e.turn.Label() },
 			Undo:  func() { e.setTurn(turn, whole) }})
 	}
 	return rows

@@ -20,14 +20,11 @@ const (
 	viewKey   = "view"         // scroll or table
 	matrixKey = "matrix"       // bottom or top, of the scrolling view
 	wholeKey  = "matrix-table" // top or bottom, of the whole table
-	turnKey   = "rotate"       // one of turnNames
+	turnKey   = "rotate"       // off, right or left
 )
 
 // crtNames are the hosts' CRT profiles by number, as in the other two ports.
 var crtNames = []string{"off", "lottes", "hyllian", "pi"}
-
-// turnNames are the ways to turn the picture, by hostabi.Turn.
-var turnNames = []string{"off", "right", "left"}
 
 // readSettings takes the settings from the state folder.
 func (e *Engine) readSettings() error {
@@ -46,11 +43,7 @@ func (e *Engine) readSettings() error {
 			e.crt = uint32(i)
 		}
 	}
-	for i, name := range turnNames {
-		if keys[turnKey] == name {
-			e.turn = hostabi.Turn(i)
-		}
-	}
+	e.turn = hostabi.ParseTurn(keys[turnKey])
 	e.uprightView = e.fullTable
 	return nil
 }
@@ -142,16 +135,18 @@ func (e *Engine) nextCRT() {
 // nextTurn turns the picture for a monitor on its side. A tall picture is
 // made for the whole table, so that comes with it; without it the earlier
 // view is back.
-func (e *Engine) nextTurn() {
-	turn := (e.turn + 1) % hostabi.Turn(len(turnNames))
-	view := true
+func (e *Engine) nextTurn() { e.SetTurn(e.turn.Next()) }
+
+// SetTurn is nextTurn for a program around the game.
+func (e *Engine) SetTurn(turn hostabi.Turn) {
+	view := e.fullTable
 	switch {
+	case turn == e.turn:
+		return
 	case e.turn == hostabi.TurnNone:
-		e.uprightView = e.fullTable
+		e.uprightView, view = view, true
 	case turn == hostabi.TurnNone:
 		view = e.uprightView
-	default:
-		view = e.fullTable
 	}
 	e.setTurn(turn, view)
 }
@@ -159,7 +154,7 @@ func (e *Engine) nextTurn() {
 func (e *Engine) setTurn(turn hostabi.Turn, whole bool) {
 	if e.turn != turn {
 		e.turn = turn
-		e.set(turnKey, turnNames[turn])
+		e.set(turnKey, turn.String())
 	}
 	if e.fullTable != whole {
 		e.nextView()
