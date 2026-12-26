@@ -8,7 +8,7 @@
       "id": "game",
       "role": "game",
       "label": "Your Pinball Illusions",
-      "help": "The CD folder of the DOS game (with ILLUSION.EXE), the GOG installation or the folder with the GOG installer (setup_....exe). The game is imported once into the launcher's data folder and never changed.",
+      "help": "The folder of the DOS game (with ILLUSION.EXE), the GOG installation, the folder with the GOG installer (setup_....exe), or the folder with the CD32 image or with the images of all four Amiga disks. The game is imported once into the launcher's data folder and never changed.",
       "formats": [
         {
           "type": "folder"

@@ -2,7 +2,7 @@
 
 **English** | [Русский](README.ru.md)
 
-Native beta reimplementation of the DOS CD version of **Pinball Illusions** for modern Windows, Linux, macOS and Android. A sister project of [Pinball Fantasies Native](https://github.com/voobrazimoe/pinball-fantasies-native) and [Pinball Dreams Native](https://github.com/voobrazimoe/pinball-dreams-native).
+Native beta reimplementation of **Pinball Illusions** for modern Windows, Linux, macOS and Android. A sister project of [Pinball Fantasies Native](https://github.com/voobrazimoe/pinball-fantasies-native) and [Pinball Dreams Native](https://github.com/voobrazimoe/pinball-dreams-native).
 
 <p align="center">
   <a href="docs/screenshots/law-n-justice.png"><img src="docs/screenshots/law-n-justice.png" width="24%" alt="Law 'n Justice during a game"></a>
@@ -11,22 +11,34 @@ Native beta reimplementation of the DOS CD version of **Pinball Illusions** for 
   <a href="docs/screenshots/the-vikings.png"><img src="docs/screenshots/the-vikings.png" width="24%" alt="The Vikings during a game"></a>
 </p>
 
-> **Important:** no game files are included. You need your own legally obtained copy of the DOS CD version (the GOG release works).
+> **Important:** no game files are included. You need your own legally obtained copy of a DOS or Amiga version (the GOG release works). See [which versions work](#supported-versions).
 
 ## Quick start
 
 1. Download the build for your system from the [releases page](https://github.com/voobrazimoe/pinball-illusions-native/releases). On Windows `pinballillusions.exe` alone is enough.
-2. Start it and choose the GOG installer `setup_….exe` (no need to run it), a GOG installation, a CD image or the folder with `ILLUSION.EXE`. A folder above works too.
+2. Start it and choose the GOG installer `setup_….exe` (no need to run it), a GOG installation, a CD image, the folder with `ILLUSION.EXE`, or the images of the Amiga disks. A folder above works too.
 3. The files are checked and unpacked into the app's own storage. Your originals are never changed, and the question does not come back.
 
 The CD music is imported too if the copy has it as OGG files, as the GOG release does. Without it the game plays the same pieces from its modules.
 
+### Supported versions
+
+| Version | Choose | Tables | CD music |
+|---|---|---|---|
+| DOS, CD or GOG | the installer, the installation, the CD image or the folder | 4 | yes, as OGG files |
+| DOS, floppy disks | the folder with the installed `ILLUSION.EXE` | 3 | no |
+| Amiga CD32 | the `.cue` with all its `.bin` files beside it | 3 | yes |
+| Amiga, floppy disks | the folder with the images of all four disks, ADF or IPF | 3 | no |
+
+The Vikings are only in the DOS version on CD. Unpack a ZIP first. All versions play by the rules of the DOS version; the CD32 and Amiga floppy versions bring their own intro and credits. More in [the Amiga versions](docs/amiga.md).
+
 ## Features
 
-- All four tables: Law 'n Justice, Babewatch, Extreme Sports and The Vikings, with their original rules, physics, multiball, video games, music and high scores.
+- All four tables: Law 'n Justice, Babewatch, Extreme Sports and, from the DOS CD version, The Vikings, with their original rules, physics, multiball, video games, music and high scores.
 - The original intro, table menu with information about each table, and options screen.
 - Native builds for Windows, Linux, macOS and Android, no emulator.
 - Scrolling view in the four original resolutions, or the whole table at once, with the score display at the top or the bottom.
+- A picture turned by 90 degrees for a monitor on its side, on Windows, Linux and macOS.
 - CD tracks or modules, to change at any time.
 - Gamepads, CRT profiles (`LOTTES`, `HYLLIAN`, `PI`) and remembered fullscreen.
 - 1 to 8 players, as in the original.
@@ -85,7 +97,7 @@ Names for the high scores are typed on a keyboard.
 
 ## Android
 
-Android 8.1 or later. Install the APK, then tap **Import GOG installer** and pick `setup_….exe`, or **Import game folder** for a folder with `ILLUSION.EXE` or an installed GOG copy. The import needs about 400 MB of free space for a while.
+Android 8.1 or later. Install the APK, then tap **Import GOG installer** and pick `setup_….exe`, or **Import game folder** for a folder with `ILLUSION.EXE`, an installed GOG copy or the images of the Amiga disks. The import needs about 400 MB of free space for a while, and for a CD32 image twice the size of the disc.
 
 - The lower corners are the flippers. Pull down on the right side of the table and let go to launch the ball. Tap the middle of the table, or shake the device, to nudge.
 - The menu, options, pause and names have buttons on the screen; the menu button opens music, CRT, volume and touch settings.
@@ -126,7 +138,8 @@ A few things differ on purpose. See [changes from the original](docs/changes-fro
 
 ## Beta limitations
 
-- The floppy version is not supported.
+- Small differences in the rules between the releases of the Amiga version are not kept.
+- The Android app does not offer `ROTATE`.
 
 ## Build and documentation
 
@@ -140,6 +153,7 @@ tools/build_android_engine.sh && gradle -p hosts/android :app:assembleDebug
 ```
 
 - [Changes from the original](docs/changes-from-original.md)
+- [The Amiga versions and the DOS floppy version](docs/amiga.md)
 - [The program around the tables](docs/program.md): intro, menu, options, high scores and video modes
 - [Sound and music](docs/sound.md)
 - [The translation and the tests](docs/recomp.md)
