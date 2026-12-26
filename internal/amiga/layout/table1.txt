@@ -1,0 +1,357 @@
+size 12000
+@0 rC0000149 r8000018D r8000083D r80002685 r2ED5 r33E5 rC000016B r800004E5 r8000084F r80002696 r3155 r34B1
+r4C8C r4D1E r9388 r3545 r3735 r33E1 r26A7 r80000861 r80002673 rADAF r26E3 r2EC1 r48FE r93F4 r33D5 r3779
+r3793 rADC0 rADD6 r11BBF r37AD r3E0A r11D7D r11D95 r11E25 r11DF5 r11E19 rB4 rB5 rB6 r0 r8FC8 r8598
+@149 =646174615c733030315c6c696e6b3100646174615c733030315c706978656c733100646174615c733030315c6c696e6b3200646174615c733030315c706978656c733200646174615c733030315c6d61736b31
+@4E5 =646174615c733030315c6d61736b32
+@83D =646174615c733030315c68696465312e6d00646174615c733030315c68696465322e6d00646174615c733030315c73746167652e6d
+@2673 =646174615c733030315c73746167652e6300646174615c733030315c616e676c653100646174615c733030315c616e676c6532
+@26A7 4 189C w36 =0a .1 w4 b2 w1A r18D
+@2701 4 18F6 w8
+@2709 4 1904 wCA l104 .2 =ff03 b1F8 w1A r18D
+@2AEF 4 1CEA w4
+@2AF3 4 1CF1 wCE =84 b5 .1 bFF =ff b2 w1A r18D
+@2CE6 4 1EE4 w4
+@2CEA 4 1EEB wCE =cd b5 .1 bFF =ff w10 p w2 p p p p p w16C p p w378 p p w20 p w34 p wA p wA p wA p wA
+p wA p wA p wA p wA p w58 p w18 p wA p wA p w8 p p p p p p p p p p p p p p p p p p p p p p p p p p p p
+p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p
+p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p p w4 p p p p p p
+p p p p p p p p p p wA p w4 p w2 r11D89 w8 p w4 p w2 r11D89 w2
+@3D5E =30303030 .7 =01
+@3D70 4 2BAE wE =20434f4d424f5300a000020004000200424f4e555300a0000200040002 .1 bC =a0000200030002004e4f20424f4e55530090
+r3DCE r3DDA r3DE6 r3DF2 r3DFE
+@3DCC 4 2C16 wA =5832009028000200010002005834009028000200010002005836009028000200010002005838009028000200010002
+@3E06 4 2C44 bA =01 .1 rACCA .A =0700010001 .1 rACF2 .A =0700010001 .1 rAD1A .A =0700000001 .1 rAD42
+@3E59 4 2C98 bB r3EFC =03 .1 r3F1C =070002
+@3E72 4 2C9E w4 r3F7A w2 r3F90 w8 p w8 p w2 p w4
+@3EA2 4 2CE0 w4 r3FAA w2 r3FC8 w8 r3FDE w2 r3FF4 wC rAD6A w18 b12 w8 b17 =90 w8 b12 w8 b5 =53 b6 w8 bD
+=90 w8 b12 w8 =20414d4947412043443332202000a0000900040002002020202056455253494f4e20202020200090a000020004000200505245535320454e544552204f522046312d46380090a0000900040002
+@3FD0 4 2DD4 bE =a00002000400020050
+@3FE7 4 2E1E bD =a0000900040002005245545552 b10 =90
+@4012 4 2E48 b8 r95DC b30 r95BE b30 r9618 b30 r95FA b30 r97D2 b30 r9796 b30 r9778 b30 r97B4 b30 r97F0
+b54 w8 p b4C p w4 p r95BE w4 p r95DC w4 p r95FA w4 p r9618 w4 p r97B4 w4 p r97D2 w4 p r9778 w4 p r9796
+wA p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w2 p w2 p w2 p w2 p w8 p b6 r9690 l24 w8 p b4 r9690 l24 w8
+p w4 r9958 w10 p l10 w8 p b2C l24 b8 w2 p w2 rA5EA w12 p wE b4 r9840 l24 w8 p b4 r9908 l24 w8 p w54 p
+w8 p w8 p w8 p w8 p w8 p wE p w8 p w8 p w8 p w8 p w2 p w8 p bA r942E wC p w1A b8 r944C wC p w1A b8 r946A
+wC p w1A b8 r9488 wC p w1A b8 r94A6 wC p w1A b18 p l18 b4 r9668 wC p p w1A b4 w2 p w2 rAA9A w10 rAAC2
+w12 b4 w2 p w2 rAA9A w10 rAAEA w12 b4 w2 p w2 rAA9A w10 rAB12 w12 b4 w2 p w2 rAA9A w10 rAB3A w12 b4 w2
+p w2 rAB62 w18 rA892 w10 r11D5F w6 p w8 b4 w6 r11BBF w2 p w10 r11BBF w2 p wE b18 w2 p w2 rA612 w3C p w24
+r11C41 p l24 r11C41 p l24 r11C41 p l20 w2 p w6 r11C41 p l20 w2 p w6 r11C41 p l28 p l20 w2 p w2 p w4 p
+w4 p w2 p w4 p w2 p w2 p w2 p w4 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w8 p l20 w2 p w2 p w2 p w2 p w2
+p w4 p w2 p w2 p w2 p w4 p w2 p w2 p w2 p w2 p w2 p w2 p w8 p l20 w2 p w4 p w4 p w4 p w2 p w2 p w2 p w2
+p w2 p w4 p w2 p w2 p w2 p w2 p w2 p w2 p w8 p l20 w2 p w2 p w4 p w4 p w4 p w4 p w2 p w4 p w2 p w2 p w4
+p w2 p w2 p w2 p w2 p wC r11BD9 p lC w2 r11BD9 p lC w2 r11BD9 p l10 w2 p w2 p w2 p w8 p w2 p w2 p w8 p
+w2 p w2 p wA r11C5B l10 r4D58 w2 r11C5B l10 r4D68 =3d000000c301000006 .7 =cd000000c3
+@4D6D 3 BA86 bA
+@4D78 4 3BAA w48 r11BBF p l18 r4E9E wA p w2 p w4 p w4 p w4 p w2 p w2 p w2 p w2 p w2 p w4 p w2 p w2 p w2
+r8324 w2 r888C w2 r8BE0 w2 r7C64 w2 r8CBC w2 r81D8 w2 r8744 w2 r9160 w2 r6D4C w2 r472E w2 r5FC6 w2 r77B2
+w2 r7822 w2 r9240 =08 .1 r4DB0 .2 =130100004801000005
+@4EAE 4 3CE4 w10 r11BBF p l18 r4F08 wA p w2 p w4 p w4 p .2 =b5
+@4F0C 3 18805 bB
+@4F18 4 3D4C w10 r11BBF p l18 r4FE4 wA p w2 p w4 p w4 p w4 p w2 p w2 p w2 p w2 p w2 p w4 p w2 p w2 p w2
+p w2 p w2 p w2 p w4 p w4 p w4 p w4 p w2 =2c0000008c00000004
+@4FF4 4 3E26 b7 w12 .1 p w4 r96B8 r11C75 p w8 r96D6 r11C75 p wA p l1C p w4 p r11C75 p wA p w2 p w2 p l1C
+p w4 r9732 r11C75 p wA p w2 p w2 p l1C p w4 r975A r11C75 p wA p w2 p w2 p w6 p b7 wA .1 p wE .4 rADAF
+rADAF rAD92 p p =ab24000001000000af000000df000000010000000100000007 .5 =01
+@5188 4 3F9E wE .4 rADAF rADAF rAD92 w4 p =2826000001000000c1000000e8
+@51BC 4 9F4D bA =01 .5 =02
+@51CE 4 3FC8 w6 p w2 p b6 r9930 l24 w8 p b18 p l18 b6 w6 r11BBF w2 p w10 r11BBF w2 p wE b19 =90 b2D w12
+b11 w4 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p wE p w2 p wC p p w8 p w2 p wC
+p p w8 p w2 p wC p p w8 p w2 p wC p p b8 w6 r11BBF w2 p w10 r11BBF w2 p w8 b4 w6 r11BBF w2 p w10 r11BBF
+w2 p w8 b4 w6 r11BBF w2 p w10 r11BBF w2 p w8 b4 w6 r11BBF w2 p w10 r11BBF w2 p wE b12 w8 b12 w8 b12 w8
+b16 w2 p wC p w8 p wC p b8 w2 p w2 rA90A w10 rA892 w10 r11D5F w6 p w6 b4 r9868 w8 r11C8F w4 p l10 w8 p
+b4 r9818 w8 r11C8F w4 p l10 w8 p b4 r98B8 w8 r11C8F w4 p l10 w8 p b4 r9908 w8 r11C8F w4 p l10 w8 p b4
+r9958 w8 r11C8F w4 p l10 w8 p b4 r9980 w8 r11C8F w4 p l10 w8 p b2C l24 w36 p w36 p wA rA86A wC p w10 p
+w14 p w2 p w2 p w2 p wE p wA p w2 p w2 p w2 p l8 w2 p wA p w2 p w2 p w2 p w2 p w2 p w4 p w4 p w2 p w8
+p w2 p w2 p w2 p wE p wA p w2 p w2 p w2 p l8 w2 p wA p w2 p w2 p w2 p w2 p w2 p w4 p w4 p w2 p w6 r9640
+wC p p w18 p b4 r96B8 w2C p b4 r96D6 b58 w8 p l50 w8 p w2 p w4 b4 w4 p wC p w12 bE w2 p w2 rA72A w10 rA8E2
+w12 p w14 p w2 p w2 p w2 p w2 p wC p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p wC p w2 p w2 p w2 p w2 p
+w2 p w2 r11DA1 w2 p w2 p w2 p b8 w2 p wE bD =90 b10 r11BF3 w20 p b10 r11C0D w20 p b10 r11C27 w20 p b2C
+w8 p b4 p w10 p w18 p b4 r9732 w10 p w18 p b4 r975A w10 p w18 p b6 w2 p w2 p w18 =10
+@5DDA 4 4BCE w14 bD =90 l50 w4 b4 w4 p w1E p w2 p wA bC w8 b5 =90 w6 p w2 p w2 p w2 p w2 p w2 p w6 =07 .1
+w4 p w2 r9A46 w2 p w2 p w2 r11DA1 w2 p w2 p w2 p w2 p w2 p b8 w2 p w2 rA63A wC p w2 p w8 rA662 w18 b15
+=90 w8 b18 w2 p w8 p w8 p w2 p w2 p b6 r9668 w10 p w1A b4 w6 r11BBF w2 p w10 r11BBF w2 p w8 b4 w2 p w2
+rA1B1 w16 b15 =90 b6 w2 p w10 =10
+@6090 4 4E7E wA rA892 w10 r11D5F w6 rA1B1 w16 bE w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p l8
+w2 r625E =11 .1 r61E4 =11 .1 r6372 =1c .5 =0700600018 .1 r4F18 r4DB0 =13 .1 r11DD1 w2 p wA p w2 p wA p
+w2 p w2 p w2 p w2 p w2 p w2 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p b8 w2 p w2 rA63A
+wC p w2 p w8 rA662 w18 b14 w8 b11 =90 w4 r9980 w2C p b4 p w10 p w18 p b4 r9732 w10 p w18 p b4 r975A w10
+p w18 p w4 r98E0 w10 p l18 w2 b4 w2 rAC7A w22 p w4 b4 w2 rAC7A w18 p w4 p wA b5 =90 b6 w2 p w2 rA6DA w10
+rA702 w3C l24 w4 p w8 p w8 p w8 p w8 p wC p w2 p w8 p w2 p w8 p w2 p w8 p w2 p w8 p w2 p b1A p l10 w8
+p b18 p l10 w8 p b18 p l10 w8 p b18 p l10 w8 p b18 p l10 w8 p b6 w2 p w2 p w18 =10
+@664C 4 5434 w14 bF =90 b6 w2 rA95A w10 rACA2 w10 r11D5F w6 p w10 b4 w2 rA9AA w10 rACA2 w10 r11D5F w6
+p w10 b4 w2 rA9D2 w10 rACA2 w10 r11D5F w6 p w10 b4 w2 rA9FA w10 rACA2 w10 r11D5F w6 p w10 b4 w2 rA982
+w10 rACA2 w10 r11D5F w6 p w14 p w2 p w2 p w2
+@6804 4 4F14 r51E0 w2 r68A0 w6 =07
+@6816 4 55FE w2
+@6818 4 4F28 w2 r698A w2 r11E61 w2 p
+@682A 4 5612 p w2 p w2 p w6 p w2 p wA p w2 p w2 p w2 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p b8 w2 p
+w2 rA63A wC p w2 p w8 rA662 w18 b16 w8 b13 =90 w4 r9840 w2C p w4 r98E0 w10 p l18 w2 b4 w2 rAA72 w22 p
+wA b5 =90 w2 b4 w2 rAA72 w18 p w4 p b8 w2 p w2 rA6DA w10 rA702 w10 b50 w4 p w8 p w8 p w8 p w8 p w8 p w8
+p w5C p w8 p w8 p w8 p w8 p w8 p w8 p w8 p wC p w8 p w8 p w8 p w2 p w8 p w8 p w8 p w8 p w8 p w8 p w8 p
+w8 p w8 p w8 p w8 p b1A p l18 b18 p l18 b18 p l18 b18 p b30 p w18 b4 r9668 wC p p w18 b18 p l18 b18 p
+l18 b18 p l18 b18 p l18 b18 p l18 b18 p l18 b18 p l18 b18 p l18 b18 p l18 b6 w2 p w2 rA752 w10 rA892 w10
+r11D5F w6 p w8 b4 w2 p w2 rA752 w10 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA752 w10 rA892 w10 r11D5F w6
+p wE b2 w8 b2 w8 b3 =90 w8 b3 =90 w8 b3 =90 w8 b3 =90 w8 b3 =90 w8 b3 =90 w8 b3 =90 w8 b3 =90 w8 b3 =90
+b6 w2 p w2 rA752 w12 b4 w2 p w2 rA752 w16 r11BBF w2 p w10 r11BBF w2 p wE b11 =90 b6 w2 p w2 rA752 w16
+r11BBF w2 p w10 r11BBF w2 p wE b18 w2 p w2 rA612 w12 b4 w2 p w2 rA752 w10 rA892 w10 r11D5F w6 p w8 b4
+w2 p w2 rA77A w10 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA77A w10 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA77A
+w10 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA77A w10 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA77A w10 rA892
+w10 r11D5F w6 p w8 b4 w2 p w2 rA77A w10 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA77A w10 rA892 w10 r11D5F
+w6 p w8 b4 w2 p w2 rA7A2 w10 rA892 w10 r11D5F w6 p wC =ce .1 w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2
+p w2 p w2 p l8 =11 .1 r75E4 =11 .1 r765A =1c .5 =0600640018 .1 r4F18 r4DB0 =1c .5 =0100780013
+@74E6 4 62C4 r11E3D w2 p w2 =1e01 w2 =b2 .1 w2 p w2 =3c01 w2 =b2 .1 w2 p w2 =5a01 w2 =b2 .1 w2 p w2 =ce .1
+w2 p w2 p w2 p w2 =c8 .1 w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w4 p w2
+p w2 p l8 w2 =8c .1 w2 p w2 p w2 p l8 w2 =9a .1 w2 p w2 p w2 p l8 w2 =a8 .1 b6 w2 p w2 rA63A wC p w2 p
+w8 rA662 w18 b12 w8 bF =90 w2 b4 w2 rAC2A wE p wA p wE b4 w2 rAC2A wE p wC p wC b5 =90 w4 r9868 w10 p
+l10 w8 p w4 r9980 w10 p l10 w8 p w4 r9958 w10 p l10 w8 p w4 r9818 w10 p l10 w8 p w4 r98B8 w10 p l10 w8
+p w4 r9908 w10 p l10 w8 p w4 r98E0 w10 p l18 b18 p w18 p w34 p w48 p wC p b8 w2 p w2 rAC52 w12 b4 wC p
+wE =10
+@7970 4 6748 w2 p w2 r11D45 wA b9 =90 b6 w2 p w2 rA6DA w10 rA702 w16 p w2 p w2 p w2 p w2 p w2 p w2 p w2
+p w2 p w2 p
+@7A06 4 62A2 w2 r7AD6 w6 =07
+@7A14 4 67EC w2
+@7A16 4 62B2 w2 r7D94 w2 r11DDD w2 p
+@7A28 4 6800 p w2 p w2 p w2 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w6 p w6 p w2 p w2 p w2 p w2
+p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p b8 w2 p w2 rA63A wC p w2 p w8 rA662 w18 b14 w8 bD =90 w4 r9868
+wC p p w18 p w4 r9980 w10 p w18 p b4 p w10 p l10 w8 p b4 r9732 w10 p l10 w8 p b4 r975A w10 p l10 w8 p
+b4 r98B8 w10 p l10 w8 p w6 r98E0 w10 p l50 w2 p w2 p w2 p w2 p b2B w2 l8 .1 p b29 w2 l8 .1 p w2 b4 w4
+p w18 b4 w4 p wC p wC b10 w2 p w2 rA6DA w10 rA702 w3C l24 w4A p wC p b8 w2 p w10 =10
+@7EF4 4 6CC6 wE rACA2 w10 r11D5F w6 p w16 b16 w2 rA81A w10 p w10 b4 w2 p w2 rA842 w10 p wA p w2 p wE b10
+w8 b11 =90 w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w6 =07 .1 w4 p w2 p w2 p w2 p p w2 p
+w2 p w2 p w2 p w6 p w2 p w2 p w2 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2
+p w2 p b8 w2 p w2 rA63A wC p w2 p w8 rA662 w18 b16 w8 b13 =90 w4 r9868 w2C p w4 r9818 w2C p w4 r98B8 w2C
+p w4 r9908 w2C p w4 r9958 w2C p w4 r9980 w2C p b18 p w18 p w38 r98E0 w10 p l18 b6 w2 p w2 rA6DA w10 rA702
+w64 p w8 p w8 p w8 p w8 p w8 p b14 l20 w2 p w8 p w2 p w4 b4 w2 rA68A wE p w16 b4 w2 rA68A wE p w16 bB
+=90 w8 bB =90 b6 w2 p w2 rA6B2 w10 p w1A p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w4 p w6 =07 .1
+w4 p p w2 p w2 =06 .1 w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w6 p w2 p w2 p w6 p w6 p w2 p
+w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p b8 w2 p w2 rA63A wC p w2 p w8 rA662 w18 b16
+w8 b13 =90 w4 r9868 w2C p w4 r9818 w2C p w4 r98B8 w2C p w4 r9908 w2C p w4 r9958 w2C p w4 r9980 w2C p b18
+p l50 r98E0 w10 p l18 b6 w2 p w2 rA6DA w10 rA702 w64 p w8 p w8 p w8 p w8 p w8 p wC p w8 p w2 p w4 b4 w2
+rAA22 w1A b4 w2 rAA22 w18 p w6 b4 w2 p w2 rAA4A w10 rA892 w10 r11D5F w6 p wC p w2 p w2 p w2 p w2 p w2
+p w2 p w6 =07 .1 w4 p w2 p w2 p p w2 p w2 p w6 p w2 p w2 p w6 p w2 p w2 p w6 p w2 p w2 p w6 p w2 p w2
+p w6 p w2 p w2 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p b8 w2 p w2 rA63A wC
+p w2 p w8 rA662 w18 b15 =90 w8 b11 =90 w4 r98E0 w10 p l1C r9868 w10 p w18 p w4 r9980 w10 p w18 p w4 r9958
+w10 p w18 p w4 r98B8 w10 p w18 p w4 r9818 w10 p w18 p bE l1C b6 w2 p w2 rA6DA w10 rA702 w12 b4 w2 rA7CA
+wE p w20 b4 w2 p w2 rA7F2 w10 rACA2 w10 r11D5F w6 p w10 b4 w2 p w2 rA7F2 w10 rACA2 w10 r11D5F w6 p w10
+b4 w2 p w2 rA7F2 w10 rACA2 w10 r11D5F w6 p w10 b4 w2 p w2 rA7F2 w10 rACA2 w10 r11D5F w6 p w10 b4 w2 p
+w2 rA7F2 w10 rACA2 w10 r11D5F w6 p w14 p w2 p w2 p w2 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w4 p w14
+p p w2 p w2 p w2 p w2 p w2 p w6 p w2 p w2 p w6 p w6 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2 p w2
+p w2 p w2 p b8 w2 rAB8A w10 rABB2 w10 rABDA w10 rAC02 w12 b4 w10 b4 wE p w4 b4 r9868 w10 p l10 w8 p b4
+r9818 w10 p l10 w8 p b4 r98B8 w10 p l10 w8 p b4 r9908 w10 p l10 w8 p b4 r9958 w10 p l10 w8 p b4 r9980
+w10 p l10 w8 p w4 r98E0 w10 p l4C b6 w2 p w2 rA892 w10 r11D5F w6 p w8 b4 w2 p w2 rA6DA w10 rA702 w64 p
+wC p w2 p w6 p r9424 r94C4 r94EC r9514 r953C r9564 r958C r95B4 r9636 r965E r9686 r96AE p r9728 r9750 r980E
+r9836 r985E r9886 r98AE r98D6 r98FE r9926 r994E r9976 w4 p r951E p bC .E =7f0000002602000001 .1 r942E
+=02
+@943E r944C =5e0000000d02000002
+@945C r946A =7200000005
+@9465 3 22646 w12 .3 r9488 =8700000002
+@9483 3 25676 wA .B r94A6 =9c00000005
+@94A1 3 BA26 bA .F =b00000000d02000006 .1 r94CE =02
+@94E2 =34000000fa01000007 .1 r94F6 =02
+@950A =d2000000fa01000008 .1 r951E =02
+@9532 =6b000000ef01000009 .1 r9546 =02
+@955A =05000000df0100000a .1 r956E =02
+@9582 =1d000000df0100000b .1 r9596 =02
+@95AA =24010000df0100000c .1 r95BE =04
+@95CE r95DC =41000000ac0100000d
+@95EC r95FA =50000000d20100000e
+@960A r9618 =ab000000d2
+@9613 3 B486 bA .B r9778 =ba000000ac01000010 .1 r9640 =02
+@9654 =640000003e01000011 .1 r9668 =02
+@967C =6d000000fb00000012 .1 r9690 =02
+@96A4 =5c0000002201000013 .1 r96B8 .2 r96F4
+@96C8 r96D6 =230000007e01000014
+@96E0 4 8444 w6 .1 w2 .1 =2a0000007001 w2 =15 b5 w2 p w2 p wC .E =a60000003101000016 .1 r9732
+@9746 =b80000005101000017 .1 r975A
+@976E =ee0000008e01000018
+@9788 r9796 =3c0000007b01000019
+@97A6 r97B4 =440000008f0100001a
+@97C4 r97D2 =bf0000007b0100001b
+@97E2 r97F0 =b70000008f01
+@97EC 3 9FD0 bA
+@97FA 4 83B8 w2 .1 b7 .2 w8 p bC .E =5b000000050100001d .1 r9840 =02
+@9854 =44000000310100001e .1 r9868 =02
+@987C =50000000500100001f .1 r9890 =02
+@98A4 =53000000ea00000020 .1 r98B8 =02
+@98CC =6c000000b700000021 .1 r98E0 =02
+@98F4 =6e000000d900000022 .1 r9908 =02
+@991C =8b000000d700000023 .1 r9930 =02
+@9944 =af000000ee00000024 .1 r9958 =02
+@996C =ab0000000b01000025 .1 r9980 =02
+@9994 =d00000005f01000026003031323334353637383941424344454600005351b910000000535351268a039c606650c0e8040fb6d82e8a9b
+r999E .4 =66580fb6d880e30f2e8a9b r999E
+@9A09 =5bb910 .C =595b43e2f29c1e60662ea1 r9A44 =8ed8be r99AF .4 =611f9d595b83c310e202eb05e96dffffffc3 .2
+r9A4E r9B25
+@A197 4 88FA b45 .7 =10003000500080001c009a01fe010c01 w234 r11CDD r11CF7 r11D11 r11D2B lC .3 =01
+@A5FB =01
+@A60E =01
+@A623 =01
+@A636 =02
+@A64B =01
+@A65E =03
+@A673 =02
+@A686 =04
+@A69B =03
+@A6AE =07
+@A6C3 =03
+@A6D6 =08
+@A6EB =01
+@A6FE =09
+@A713 =01
+@A726 =0a
+@A73B =01
+@A74E =0b
+@A763 =01
+@A776 =0c
+@A78B =02
+@A79E =0d
+@A7B3 =02
+@A7C6 =0e
+@A7DB =03
+@A7EE =0f
+@A803 =02
+@A816 =10
+@A82B =02
+@A83E =11
+@A853 =02
+@A866 =12
+@A87B =01
+@A88E =13
+@A8A3 =01
+@A8B6 =14
+@A8CB =01
+@A8DE =15
+@A8F3 =01
+@A906 =16
+@A91B =02
+@A92E =17
+@A943 =01
+@A956 =1b
+@A96B =03
+@A97E =1c
+@A993 =04
+@A9A6 =1e
+@A9BB =04
+@A9CE =1f
+@A9E3 =03
+@A9F6 =20
+@AA0B =04
+@AA1E =22
+@AA33 =03
+@AA46 =23
+@AA5B =01
+@AA6E =24
+@AA83 =04
+@AA96 =25
+@AAAB =01
+@AABE =26
+@AAD3 =01
+@AAE6 =27
+@AAFB =01
+@AB0E =28
+@AB23 =01
+@AB36 =29
+@AB4B =01
+@AB5E =2a
+@AB73 =01
+@AB86 =2b
+@AB9B =05
+@ABAE =2c
+@ABC3 =02
+@ABD6 =2d
+@ABEB =02
+@ABFE =2e
+@AC13 =02
+@AC26 =2f
+@AC3B =01
+@AC4E =30
+@AC63 =01
+@AC76 =31
+@AC8B =01
+@AC9E =32
+@ACB3 =01
+@ACC6 =33
+@ACDB =01
+@ACEE =64
+@AD03 =02
+@AD16 =65
+@AD2B =03
+@AD3E =66
+@AD53 =04
+@AD66 =67
+@AD7B =02
+@AD8E =6800000026008202
+@ADEC 8 22DB3 bEDF
+@C0B0 8 23C8F b13D9
+@D86E 8 25065 b111D
+@ED70 8 2617F b8C1
+@FA16 8 26A3D bF8D
+@10D88 8 279C7 bA51
+@11BBF =0200640040001200dc0ed80301 .9 rADED =0200500040001600d613250301 .9 rC0B1 =0200640040000f001a119d
+@11BFE 3 35F32 wA .1 rD86F =02006400400012001a11d80301 .9 rD86F =02006400400016001a11250301 .9 rD86F =020064002c000800be08a70801 .9
+rED71 =02005000400012008a0fd80301 .9 rFA17 =0200640040000f004e0a9d
+@11C80 3 35F32 wA .1 r10D89 =05026400400011
+@11C9F 4 9D8A wA =05026400320024
+@11CB8 4 9E5A bB =05026400400020
+@11CD2 4 9E5A bB =0502640020000d
+@11CED 4 9DD8 wA =0502640020000f
+@11D07 4 9DD8 wA =05026400200011
+@11D21 4 9DD8 wA =0502640020000a
+@11D3B 4 9DD8 wA =0502640028000c .D =1d .5 =0502780040000f
+@11D6F 4 9E5A wE =04
+@11D7F 3 16B56 wC
+@11D8B 3 7B26 wA =0400feff
+@11D99 4 9E78 w6 b4 w6 .3 b3 w8 b4 w8 b4 w8 b4 w8 b4 w8 b4 w8 b4 w8 =01 b3 wA b2 w8 b4 w8 b4 w8 b4 w6 .2
+b4 w8 b4 w8 b4 w8 b4 w8 b4 wA b2 wA b2 wA b2 wA b2 wA b2 wA b2 wA b2 wA b2 wA b2 w8 b4 w8 b4 w8 b4 w8
+b4 w8 b4 wA b2 w8 b4 w8 b4 w8 b4 w8 b4 w8 b4 w8 b4 wA b2 w8 b4 wA =01 .7 =0400feff010000000200010004
+@11FA3 4 58C0 wA =0400feff0d000000030001000400feff12000000040001000400feff16000000050001000400feff190000000a0001000400feff1b000000060001000400feff1f000000070001000400feff26000000080001
+n1 B4
+n2 28A2
+n3 78CC
+n4 7DE8
+n7 B26E
+n8 B920
+n9 C6BA
+nA F116
+nB 118AA
+nC 14442
+nD 162AA
+nE 199F4
+nF 1F534
+n10 20188
+n11 2143C
+n12 220E0
+n13 23ECE
+n14 243EA
+n15 25E04
+n16 27190
+n17 2902C
+n1B 2B8B4
+n1C 2EB20
+n1E 2F03C
+n1F 2F7A6
+n20 2FE4E
+n22 3036A
+n23 30D2C
+n24 31A46
+n25 33F90
+n26 3438E
+n27 36772
+n28 39984
+n29 3C806
+n2A 3FDA8
+n2B 43586
+n2C 4A786
+n2D 4AEC6
+n2E 4D962
+n2F 50358
+n30 54E0C
+n31 5550C
+n32 56814
+n33 25E04
+n64 57E3C
+n65 58EBA
+n66 5BDDC
+n67 5D250
+n68 629C2

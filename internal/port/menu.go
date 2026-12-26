@@ -411,7 +411,7 @@ func (g *Game) menuKeys() {
 			leave(to, 2)
 		}
 	case f1, f1 + 1, f1 + 2, f4:
-		if g.d8(inMenu) == 1 {
+		if g.d8(inMenu) == 1 && key-f1 < g.d8(tableCount) {
 			g.p8(tableCursor, key-f1)
 			g.p8(infoChosen, 0)
 			g.p8(spaceSeen, 1)

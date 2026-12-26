@@ -162,6 +162,10 @@ func Load(dir string, prog Program, table int) (*Machine, error) {
 	if size > heap-Base || len(d) < header+size {
 		return nil, errors.New("ILLUSION.386 is damaged")
 	}
+	const tables = header + 0x18F8 // how many the menu has: 3 in what internal/amiga makes
+	if len(d) > tables && table > int(d[tables]) {
+		return nil, fmt.Errorf("this version of the game has no table %d", table)
+	}
 	m := &Machine{C: x86.New(memSize), VGA: vga.New(), prog: prog, dir: dir, table: table,
 		heap: heap, sizes: map[uint32]uint32{},
 		vectors: map[byte]far{}, callbacks: map[uint32]far{}}

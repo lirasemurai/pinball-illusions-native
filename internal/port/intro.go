@@ -52,14 +52,30 @@ func (g *Game) playIntro() {
 	g.lockCD(true)
 	g.readTracks()
 	g.p8(fromIntro, 1)
-	const driverSetup = 0x80BC
+	const (
+		driverSetup  = 0x80BC
+		pictureNames = 0x7792
+	)
 	g.c.EDX = menuDriverName
 	g.service(pmaxFiles, driverName)
-	g.startMenuDriver(driverSetup)
-	for _, f := range [...]struct{ name, to uint32 }{
+	none := g.d8(pictureNames) == 0 // in the files made of the Amiga's
+	if none {
+		g.startMenuDriver(menuSong)
+	} else {
+		g.startMenuDriver(driverSetup)
+	}
+	type file struct{ name, to uint32 }
+	for _, f := range [...]file{
 		{0x75C2, figureFiles}, {0x75FF, figureFiles + 2}, {0x763C, figureFiles + 4},
 		{0x767A, infoFont}, {0x76BB, infoFile}, {0x76FC, menuFont},
-		{0x773D, introAnimation}, {0x7792, introPictures}, {0x77D1, scrollFile},
+	} {
+		g.load(f.name, f.to)
+	}
+	if none {
+		return
+	}
+	for _, f := range [...]file{
+		{0x773D, introAnimation}, {pictureNames, introPictures}, {0x77D1, scrollFile},
 		{0x780F, groundFile}, {0x784B, skyFile},
 	} {
 		g.load(f.name, f.to)
@@ -106,7 +122,10 @@ func (g *Game) introKey() bool {
 	return key == escape || key == space
 }
 
-const menuDriverName = 0x6360
+const (
+	menuDriverName = 0x6360
+	menuSong       = 0x80CA // its name
+)
 
 // startMenuDriver loads the sound driver and the module of the intro or the
 // menu (7082h, 7182h).
@@ -120,8 +139,7 @@ func (g *Game) startMenuDriver(module uint32) {
 
 // silentMenu does that after a table: the CD plays there.
 func (g *Game) silentMenu() {
-	const module = 0x80CA
-	g.startMenuDriver(module)
+	g.startMenuDriver(menuSong)
 	g.c.EBX = 0
 	g.askMenuDriver(drvVolume)
 }
