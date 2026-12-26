@@ -3,8 +3,10 @@ write that down for internal/amiga.
 
 Usage: python3 amiga_layout.py GAME AMIGA OUTDIR
 
-GAME is the unpacked DOS game (tools/pmax.py), AMIGA the files of the CD32
-disc or of the four floppy disks. Writes OUTDIR/table1.txt to table3.txt, program.txt and font.txt. Needs numpy and
+GAME is the unpacked DOS game of the CD (tools/pmax.py), AMIGA the files of the
+CD32 disc or of the four floppy disks. It may also be the ILLUSION.386 of the
+DOS floppy version, whose other files are those of the CD: that writes only
+OUTDIR/program.txt. Writes OUTDIR/table1.txt to table3.txt, program.txt and font.txt. Needs numpy and
 capstone.
 
 Both versions come from the same 68000 source, so nearly all data of the DOS
@@ -57,6 +59,15 @@ UNUSED = [
     (0x27040, 0x27046), (0x270BE, 0x27250), (0x278DF, 0x2791F), (0x2799F, 0x279B0),
     (0x28C81, 0x28CE1), (0x28D6B, 0x28E29), (0x31807, 0x3290F), (0x32924, 0x32DE3),
     (0x331B6, 0x35E37), (0x43E5E, 0x44B8C), (0x456DE, 0x46480)]
+
+# The code that draws the balls (internal/amiga/program.go).
+BALLS, BALL_SIZE = 0x26957, 0xE80
+
+# In the DOS floppy version too internal/amiga makes the menu's pages with the
+# tables, the list of the intro's events (both are in UNUSED) and the white inks.
+# Behind the menu's swings is a text that is not read.
+MADE_WHITE = 0x8A3C, 0x8D3C
+OLD_TEXT = 0x5589, 0x55E3
 
 # The same of a table: names of files for the compiler of the game's data, and
 # code that prints numbers.
@@ -355,9 +366,24 @@ def hunks(path, prefix=''):
             for i, (data, relocs) in enumerate(hunk.load(path))}
 
 
+def dos_floppy(game, program, out):
+    header = 0x24
+    with open(program, 'rb') as f:
+        layout = Layout(os.path.join(game, 'ILLUSION.386'), {'f0': (f.read()[header:], {})})
+    # The port takes the picture of a table's ball from the code that draws it.
+    for table in range(3):
+        at = struct.unpack_from('<I', layout.dos, BALLS + 4 * table)[0]
+        layout.code[at:at + BALL_SIZE] = False
+    layout.search()
+    unused = UNUSED + [MADE_WHITE, OLD_TEXT]
+    layout.write(os.path.join(out, 'program.txt'), lambda at: any(a <= at < b for a, b in unused))
+
+
 def main():
     game, amiga, out = sys.argv[1:]
     os.makedirs(out, exist_ok=True)
+    if os.path.isfile(amiga):
+        return dos_floppy(game, amiga, out)
     with open(os.path.join(amiga, 'main.bin'), 'rb') as f:
         version = b'    AMIGA    ' if f.read(4) == hunk.PACKED else b' AMIGA CD32  '
     which = os.environ.get('ONLY', '123p')

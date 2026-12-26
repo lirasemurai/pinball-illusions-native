@@ -115,6 +115,55 @@ func TestImportAmiga(t *testing.T) {
 	}
 }
 
+// TestImportDOSFloppy imports PI_DOS_FLOPPY_DIR, the DOS version on floppy disks,
+// and compares it with that of the CD in PI_GAME_DIR: the files are the same but
+// for the fourth table, and so are the program's data but for the menu's pages.
+func TestImportDOSFloppy(t *testing.T) {
+	source, dir := os.Getenv("PI_DOS_FLOPPY_DIR"), os.Getenv("PI_GAME_DIR")
+	if source == "" || dir == "" {
+		t.Skip("PI_DOS_FLOPPY_DIR or PI_GAME_DIR is not set")
+	}
+	to := filepath.Join(t.TempDir(), "Data")
+	if err := Import(source, to); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	err := filepath.WalkDir(to, func(path string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		n++
+		rel, _ := filepath.Rel(to, path)
+		got, _ := os.ReadFile(path)
+		want, err := os.ReadFile(filepath.Join(dir, rel))
+		if err != nil {
+			t.Error(err)
+			return nil
+		}
+		if rel != image {
+			if !bytes.Equal(got, want) {
+				t.Errorf("%s differs", rel)
+			}
+			return nil
+		}
+		if tables, err := checkImage(got); tables != amiga.Tables || err != nil {
+			t.Errorf("%d tables, %v", tables, err)
+		}
+		const head, menu, menuEnd = 0x24, 0x18F8, 0x2016
+		for i := head; i < len(got); i++ {
+			// what is 0 is the code, which the port does without
+			if at := i - head; got[i] != 0 && got[i] != want[i] && (at < menu || at >= menuEnd) {
+				t.Fatalf("the program differs at %X", at)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log(n, "files")
+}
+
 // TestImportDisks imports PI_DISKS_DIR, a folder with the images of the floppy
 // version, and refuses it with one of them missing.
 func TestImportDisks(t *testing.T) {

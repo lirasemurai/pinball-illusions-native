@@ -14,7 +14,7 @@ the folder.
 
 ## What is different
 
-- There are three tables: The Vikings are only in the DOS version.
+- There are three tables: The Vikings are only in the DOS version on CD.
 - The intro is the Amiga's: the same animations with pictures in more colours,
   and at the end the names of the makers instead of a text that scrolls. The
   credits are the Amiga's too.
@@ -32,6 +32,20 @@ It has no audio tracks, so all music comes from the modules. The port knows two
 releases of it, 1.5 and 1.6; the CD32's is 1.7. They differ in the programs and
 in where things lie. Small corrections of the rules between them are not kept:
 the port plays all of them by the rules of the DOS version.
+
+## The DOS version on floppy disks
+
+It is one `ILLUSION.EXE`, packed like the CD's, and the import takes it in the
+same way. It has three tables too. All of its other files are those of the CD, but its
+`ILLUSION.386` is an older one with its data in other places.
+`FromDOSFloppy` in `internal/amiga` puts them where the CD's program has them, by
+the list `internal/amiga/layout/dos/program.txt`:
+
+    python3 tools/amiga_layout.py GAME FLOPPY/ILLUSION.386 internal/amiga/layout/dos
+
+`PI_DOS_FLOPPY_386`, that file as `tools/pmax.py` unpacks it, has `TestDOSFloppy`
+compare the intro and the tables with the CD version's, and `PI_DOS_FLOPPY_DIR`,
+the folder with the `ILLUSION.EXE`, is for the test of `internal/install`.
 
 ## How the files are made
 
@@ -52,7 +66,7 @@ lists in `internal/amiga/layout`, for each release, say which part goes where. T
 
     python3 tools/amiga_layout.py GAME AMIGA build/layout
 
-They also have the small values that only the DOS version has, such as numbers of
+They also have the small values that only the DOS version on CD has, such as numbers of
 sounds for its driver or the places of texts on its screen.
 
 ### The floppy disks

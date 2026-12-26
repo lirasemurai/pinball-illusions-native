@@ -80,6 +80,16 @@ func Check(dir string) error {
 // Complete tells whether dir holds an unpacked game.
 func Complete(dir string) bool { return Check(dir) == nil }
 
+// program reads ILLUSION.386. That of the version on floppy disks is made into
+// one like the CD's.
+func (a archived) program(f io.ReaderAt) ([]byte, error) {
+	b, err := a.read(f)
+	if err == nil && amiga.IsDOSFloppy(b) {
+		return amiga.FromDOSFloppy(b)
+	}
+	return b, err
+}
+
 // checkImage looks for a few texts where the port expects them. It works on
 // the variables and data of the program, so they must lie where they do in the
 // CD version. It gives the number of tables, which is less in what
@@ -94,7 +104,7 @@ func checkImage(b []byte) (tables int, err error) {
 			}
 		}
 	}
-	return 0, errors.New("this version of Pinball Illusions is not supported: the port needs the files of the DOS CD version or of an Amiga one")
+	return 0, errors.New("this version of Pinball Illusions is not supported: the port needs the files of a DOS version or of an Amiga one")
 }
 
 // Source finds the game in what the player chooses. The CD's program and its
@@ -136,7 +146,7 @@ func (s *Source) Check(dir string) error {
 	defer f.Close()
 	for _, a := range files {
 		if a.name == image {
-			b, err := a.read(f)
+			b, err := a.program(f)
 			if err != nil {
 				return err
 			}
@@ -170,7 +180,11 @@ func (s *Source) Copy(dir, stage string) error {
 		if !filepath.IsLocal(filepath.FromSlash(name)) || strings.Contains(name, ":") {
 			return errArchive
 		}
-		b, err := a.read(f)
+		read := a.read
+		if a.name == image {
+			read = a.program
+		}
+		b, err := read(f)
 		if err != nil {
 			return err
 		}

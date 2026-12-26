@@ -182,7 +182,6 @@ func convertProgram(version edition, read func(string) ([]byte, error), balls []
 		return nil, err
 	}
 
-	const headerSize = 0x24
 	small, err := version.build("font", sources)
 	if err != nil {
 		return nil, err
@@ -228,9 +227,7 @@ func convertProgram(version edition, read func(string) ([]byte, error), balls []
 	out["SETSOUND/SETSOUND.DAT"] = optionTexts()
 	out["NOSOUND.SDR"] = []byte{0xCB} // a driver that returns; the port has its own
 
-	header := make([]byte, headerSize)
-	little.PutUint32(header[4:], uint32(len(image)))
-	out["ILLUSION.386"] = append(header, image...)
+	out["ILLUSION.386"] = withHead(image)
 	return out, nil
 }
 

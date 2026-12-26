@@ -68,9 +68,22 @@ func tableNames(d []byte) (names []string, err error) {
 	return names, nil
 }
 
-// addMenu writes the pages into the program's image. texts is the hunk with
-// the Amiga's credits.
-func addMenu(image, texts []byte, tables []string) error {
+// A pageWriter puts pages into the program's image.
+type pageWriter struct {
+	image []byte
+	err   error
+}
+
+func (w *pageWriter) put(at, room int, page []byte) {
+	page = append(page, pageEnd)
+	if len(page) > room && w.err == nil {
+		w.err = errOther
+	}
+	copy(w.image[at:at+room], page)
+}
+
+// addTables writes the pages with the tables, and how many there are.
+func addTables(image []byte, tables []string) error {
 	const (
 		top, bottom = 0x60, 0x80 // of the row with the cursor
 		row         = bottom - top
@@ -78,14 +91,8 @@ func addMenu(image, texts []byte, tables []string) error {
 		right       = 0x12A
 		text        = 6 // rows below top
 	)
-	var err error
-	put := func(at, room int, page []byte) {
-		page = append(page, pageEnd)
-		if len(page) > room && err == nil {
-			err = errOther
-		}
-		copy(image[at:at+room], page)
-	}
+	w := &pageWriter{image: image}
+	put := w.put
 	frame := func(x, end int) []byte {
 		w := func(v int) []byte { return little.AppendUint16(nil, uint16(v)) }
 		across := func(y int) []byte { return slices.Concat([]byte{pageAcross}, w(x), []byte{byte(y)}, w(end)) }
@@ -108,7 +115,16 @@ func addMenu(image, texts []byte, tables []string) error {
 		}
 	}
 	image[tableCount] = byte(len(tables))
+	return w.err
+}
 
+// addMenu writes the menu's pages. texts is the hunk with the Amiga's credits.
+func addMenu(image, texts []byte, tables []string) error {
+	if err := addTables(image, tables); err != nil {
+		return err
+	}
+	w := &pageWriter{image: image}
+	put := w.put
 	shown := []creditPage{titlePage}
 	put(titlePage.at, titlePage.size, pageLine(pageCentre, 0x64, "Pinball Illusions"))
 	for i, title := range nameTitles {
@@ -126,7 +142,7 @@ func addMenu(image, texts []byte, tables []string) error {
 		little.PutUint32(image[creditList+4*i:], uint32(pageRecords+pageRecord*p.number))
 	}
 	little.PutUint32(image[creditList+4*len(shown):], ^uint32(0))
-	return err
+	return w.err
 }
 
 // credits gives the lines of the Amiga's page with that title. A line there is

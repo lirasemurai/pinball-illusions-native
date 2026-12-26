@@ -204,6 +204,65 @@ func TestPlay(t *testing.T) {
 	}
 }
 
+// TestDOSFloppy plays the tables with the program of the DOS floppy version,
+// which is the file PI_DOS_FLOPPY_386 (from tools/pmax.py), and the other files
+// of PI_GAME_DIR, and watches the intro. Each frame has to be as with the CD's.
+func TestDOSFloppy(t *testing.T) {
+	const intro = 0
+	program, game := os.Getenv("PI_DOS_FLOPPY_386"), os.Getenv("PI_GAME_DIR")
+	if program == "" || game == "" {
+		t.Skip("PI_DOS_FLOPPY_386 or PI_GAME_DIR is not set")
+	}
+	b, err := os.ReadFile(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	made, err := FromDOSFloppy(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS(game)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "ILLUSION.386"), made, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	watch := func(t *testing.T, dir string, _, frames int) (sums []uint64) {
+		m, err := dos.Load(dir, dos.Program{}, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var img *image.Paletted
+		m.OnFrame = func(m *dos.Machine) bool {
+			if m.Screen() != dos.Intro {
+				return false
+			}
+			img = m.VGA.Picture(img)
+			sums = append(sums, maphash.Bytes(seed, img.Pix))
+			return m.Frame < frames
+		}
+		if err := m.Run(); !errors.Is(err, dos.ErrStopped) {
+			t.Error(err)
+		}
+		return sums
+	}
+	for _, table := range []int{intro, 1, 2, 3} {
+		t.Run(fmt.Sprint(table), func(t *testing.T) {
+			t.Parallel()
+			run := play
+			if table == intro {
+				run = watch
+			}
+			want, got := run(t, game, table, 8000), run(t, dir, table, 8000)
+			if !slices.Equal(got, want) || len(got) < 1000 {
+				t.Fatalf("%d frames are not the same as %d", len(got), len(want))
+			}
+			t.Log(len(got), "frames")
+		})
+	}
+}
+
 // TestDamaged changes the files: this may give an error, but no panic.
 func TestDamaged(t *testing.T) {
 	read := source(t)
