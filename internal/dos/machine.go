@@ -89,6 +89,10 @@ type Program struct {
 
 const tableCount = 4
 
+// menuTables is where the program has the number of tables in its menu: 3 in
+// what internal/amiga makes.
+const menuTables = 0x18F8
+
 // How a run ends.
 var (
 	ErrStopped = errors.New("stopped")            // OnFrame asked for it
@@ -164,8 +168,7 @@ func Load(dir string, prog Program, table int) (*Machine, error) {
 	if size > heap-Base || len(d) < header+size {
 		return nil, errors.New("ILLUSION.386 is damaged")
 	}
-	const tables = header + 0x18F8 // how many the menu has: 3 in what internal/amiga makes
-	if len(d) > tables && table > int(d[tables]) {
+	if len(d) > header+menuTables && table > int(d[header+menuTables]) {
 		return nil, fmt.Errorf("this version of the game has no table %d", table)
 	}
 	m := &Machine{C: x86.New(memSize), VGA: vga.New(), prog: prog, dir: dir, table: table,
@@ -413,6 +416,9 @@ func (m *Machine) Waiting() bool {
 // player really wants to leave.
 func (m *Machine) Paused() bool { return m.game != nil && m.game.Paused }
 func (m *Machine) Asking() bool { return m.game != nil && m.game.Asking }
+
+// Tables is how many tables this version of the game has.
+func (m *Machine) Tables() int { return int(m.C.Mem[Base+menuTables]) }
 
 // Choosing tells whether the menu shows the tables, not the title or credits.
 func (m *Machine) Choosing() bool { return m.game == nil || m.game.Choosing() }

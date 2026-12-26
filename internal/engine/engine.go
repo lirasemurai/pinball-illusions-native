@@ -364,7 +364,7 @@ func (e *Engine) State() hostabi.State {
 		s.Mode = modeOptions
 	case dos.Menu:
 		if e.m.Choosing() { // else the title and the credits
-			s.Mode = modeSelector
+			s.Mode, s.Table = modeSelector, uint32(e.m.Tables()) // for the app's buttons
 		}
 	case dos.Table:
 		s.Table = uint32(e.m.Table() - 1)

@@ -96,8 +96,9 @@ const (
 	menuOnRetrace = 0x4C93
 )
 
-// fromAmiga tells whether the game's files were made of the Amiga's.
-func (g *Game) fromAmiga() bool { return g.d8(tableCount) < uint8(len(modules)) }
+// fromAmiga tells whether the game's files were made of the Amiga's, which has
+// another intro.
+func (g *Game) fromAmiga() bool { return g.d8(animationName) == 0 }
 
 // MenuTrack is the number of the menu's track on the CD, the last one.
 func (g *Game) MenuTrack() uint32 {

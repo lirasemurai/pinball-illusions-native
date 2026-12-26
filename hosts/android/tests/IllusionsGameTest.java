@@ -7,10 +7,14 @@ public final class IllusionsGameTest {
     public static void main(String[] args) {
         IllusionsGame game=new IllusionsGame();
         SemanticUi ui=new SemanticUi(game);
-        ui.update(SemanticUi.SELECTOR,0,0);
-        check(ui.actions().length==5);
-        int[] codes={59,60,61,62,68}; // F1 to F4 and F10
-        for (int i=0;i<codes.length;i++) check(ui.code(ui.actions()[i])==codes[i]);
+        int[][] codes={{59,60,61,68},{59,60,61,62,68}}; // F1 to F4 and F10, for three tables and for four
+        for (int[] want : codes) {
+            int tables=want.length-1;
+            ui.update(SemanticUi.SELECTOR,tables,0);
+            check(ui.actions().length==want.length);
+            for (int i=0;i<want.length;i++) check(ui.code(ui.actions()[i])==want[i]);
+            check(game.cardHint(tables,tables).equals("F10") && game.cardHint(tables,tables-1).equals("F"+tables));
+        }
         ui.update(SemanticUi.OPTIONS,0,0);
         check(Arrays.equals(ui.actions(),new String[]{"Up","Down","Select","Back"}));
         for (int t=0;t<4;t++) {
