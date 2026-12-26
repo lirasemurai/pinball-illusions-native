@@ -9,7 +9,8 @@ No Amiga code runs.
 Of the CD32 version choose the disc image (the `.cue`, or the `.bin` of track 1),
 its folder, or a folder with the files of the disc. Of the floppy version choose
 the folder with the images of all four disks, in the ADF or IPF format, one of
-these images, or a folder with the files of all disks.
+these images, or a folder with the files of all disks. On Android always choose
+the folder.
 
 ## What is different
 

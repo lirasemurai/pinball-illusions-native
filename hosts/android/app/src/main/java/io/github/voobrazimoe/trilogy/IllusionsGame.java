@@ -19,7 +19,7 @@ final class IllusionsGame extends Game {
     @Override int cardCode(int index) { return index==4 ? 68 : 59+index; } // F10
     @Override String cardHint(int index) { return index==4 ? "F10" : "F"+(index+1); }
     @Override String importHelp() {
-        return "Select the GOG installer, or the folder with your original game: the DOS CD version or an installed GOG copy.";
+        return "Select the GOG installer, or the folder with your original game: the DOS CD version, an installed GOG copy, or the Amiga version (CD32 image, or ADF or IPF of all disks).";
     }
     @Override String secondAction() { return "Import GOG installer"; }
     @Override String secondBusy() { return "Importing…"; }
