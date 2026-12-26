@@ -10,6 +10,7 @@ package port
 import (
 	"encoding/binary"
 	"fmt"
+	"image"
 
 	"pinballillusions/internal/x86"
 )
@@ -29,6 +30,10 @@ type Game struct {
 	// AtRest, if set, runs whenever a table goes on with the routine of its
 	// state: what is not in the program's memory then is in Archive.
 	AtRest func()
+
+	// Picture, if set, is on the screen instead of the VGA's: the intro of the
+	// Amiga's version, which has more colours, intro.Rate times a second.
+	Picture *image.RGBA
 
 	// Settings, if set, gives those that the host adds to the options.
 	Settings func() []Setting

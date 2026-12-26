@@ -11,8 +11,11 @@ folder with the files of the disc.
 ## What is different
 
 - There are three tables: The Vikings are only in the DOS version.
-- There is no intro. The game starts with the credits, which are the Amiga's.
-- The music is that of the modules. The disc's own tracks are not used.
+- The intro is the Amiga's: the same animations with pictures in more colours,
+  and at the end the names of the makers instead of a text that scrolls. The
+  credits are the Amiga's too.
+- The disc has 38 audio tracks: those of the three tables, with the numbers that
+  they have on the DOS disc, and the menu's as the last one, 39.
 - The maps of where a ball touches something differ in a few places on the
   ramps, mostly on Extreme Sports, so a ball can take another way there.
 - The rules, the physics, the options and the keys are those of the DOS version.
@@ -31,6 +34,7 @@ there: `TestPlay` in `internal/amiga` plays 8000 frames on each table.
 | `flipdat1.bin` | the flippers |
 | `music001.bin` | the menu's music |
 | `tables.bin` | the names of the tables |
+| `intro.bin` | the intro and its music; without it, or with another, there is no intro |
 
 Most data are the same but for the order of the bytes, and lie elsewhere. The
 lists in `internal/amiga/layout` say which part goes where. They come from
@@ -41,6 +45,21 @@ lists in `internal/amiga/layout` say which part goes where. They come from
 They also have the small values that only the DOS version has, such as numbers of
 sounds for its driver or the places of texts on its screen.
 
+### The intro
+
+`intro.bin` has four parts packed by the File Imploder: the program, the
+pictures, the copper lists and the music. `internal/amiga/intro` goes by the
+program's own list of events and lists of colours, and draws what the copper
+lists say, with the two modes the intro uses: up to 256 colours, and hold and
+modify with 8 planes. A picture is made 50 times a second. The original's
+pictures stand above the middle of a PAL screen; here they are in the middle.
+
+### The tracks
+
+They are taken from the disc image if its `.cue` is there, and lie as they are
+in the folder `MUSIC` of the imported game, up to some hundred megabytes.
+Without them the game plays its modules, as the DOS version does.
+
 `PI_CD32_DIR` names the folder with the CD32 files for the tests of
-`internal/amiga` and `internal/install`; with `PI_GAME_DIR` they compare the
+`internal/amiga`, `internal/engine` and `internal/install`; with `PI_GAME_DIR` they compare the
 result with the DOS version.

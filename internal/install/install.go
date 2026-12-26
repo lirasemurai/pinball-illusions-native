@@ -102,6 +102,7 @@ func checkImage(b []byte) (tables int, err error) {
 // that it passes on the way to the program.
 type Source struct {
 	tracks string
+	amiga  []audioTrack // of the CD32 disc's image
 }
 
 // Has tells whether dir has the game, packed or not.
@@ -110,6 +111,9 @@ func (s *Source) Has(dir string) bool {
 		if at != "" && len(tracks(at)) > 0 {
 			s.tracks = at
 		}
+	}
+	if list := amigaDisc(dir); list != nil {
+		s.amiga = list
 	}
 	return s.Check(dir) == nil
 }
@@ -156,7 +160,17 @@ func (s *Source) Copy(dir, stage string) error {
 				return err
 			}
 		}
-		return nil // its CD's tracks are other ones
+		for i, t := range s.amiga {
+			if i == 0 {
+				if err := os.MkdirAll(filepath.Join(stage, music), 0o755); err != nil {
+					return err
+				}
+			}
+			if err := t.copyTo(filepath.Join(stage, music)); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 	f, files, err := openProgram(dir)
 	if err != nil {
@@ -258,6 +272,9 @@ func Import(chosen, to string) error {
 		return err
 	}
 	s := &Source{}
+	if info, err := os.Stat(chosen); err == nil && !info.IsDir() {
+		s.amiga = amigaDisc(filepath.Dir(chosen))
+	}
 	dir, cleanup, err := original.Find(chosen, parent, s.Has)
 	if errors.Is(err, original.ErrNotFound) {
 		if info, e := os.Stat(chosen); e == nil && info.IsDir() {

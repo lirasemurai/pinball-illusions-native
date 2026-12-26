@@ -96,6 +96,17 @@ const (
 	menuOnRetrace = 0x4C93
 )
 
+// fromAmiga tells whether the game's files were made of the Amiga's.
+func (g *Game) fromAmiga() bool { return g.d8(tableCount) < uint8(len(modules)) }
+
+// MenuTrack is the number of the menu's track on the CD, the last one.
+func (g *Game) MenuTrack() uint32 {
+	if g.fromAmiga() {
+		return 39
+	}
+	return 51
+}
+
 // menu shows the credits and the menu, and tells which table is chosen, or
 // noTable to quit (4CFBh).
 func (g *Game) menu() uint8 {
@@ -133,9 +144,10 @@ func (g *Game) menu() uint8 {
 		}
 		g.load(0x4F52, infoFont)
 		g.load(0x4FA3, infoFile)
+	}
+	if !first || g.fromAmiga() { // there the intro's module has no music for the menu
 		g.setCDVolume(0xFF)
-		const track = 51
-		g.startTrack(track)
+		g.startTrack(g.MenuTrack())
 		g.p8(menuCD, 1)
 	}
 	g.makePattern(g.d16(figureFiles), nil)

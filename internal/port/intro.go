@@ -1,12 +1,19 @@
 package port
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"fmt"
+	"image"
+	"os"
+
+	"pinballillusions/internal/amiga/intro"
+)
 
 // The intro: pictures and animations in time with a module, and then a sky
 // with a text that scrolls, until a key is pressed.
 
-// intro is what it keeps. A palette has 256 colours of three bytes.
-type intro struct {
+// dosIntro is what it keeps. A palette has 256 colours of three bytes.
+type dosIntro struct {
 	from, to    *palette
 	left, speed int8 // of a fade
 	kept        palette
@@ -31,6 +38,8 @@ const (
 	scrollFile     = 0x6348
 	groundFile     = 0x634A
 	skyFile        = 0x634C
+
+	introRetrace = 0x6E26 // where the host takes over
 )
 
 var black, white palette
@@ -52,17 +61,10 @@ func (g *Game) playIntro() {
 	g.lockCD(true)
 	g.readTracks()
 	g.p8(fromIntro, 1)
-	const (
-		driverSetup  = 0x80BC
-		pictureNames = 0x7792
-	)
 	g.c.EDX = menuDriverName
 	g.service(pmaxFiles, driverName)
-	none := g.d8(pictureNames) == 0 // in the files made of the Amiga's
-	if none {
-		g.startMenuDriver(menuSong)
-	} else {
-		g.startMenuDriver(driverSetup)
+	if g.d8(introSong) != 0 { // else the Amiga's files were without an intro
+		g.startMenuDriver(introSong)
 	}
 	type file struct{ name, to uint32 }
 	for _, f := range [...]file{
@@ -71,16 +73,22 @@ func (g *Game) playIntro() {
 	} {
 		g.load(f.name, f.to)
 	}
-	if none {
+	if g.d8(animationName) == 0 {
+		if g.d8(introSong) != 0 {
+			g.load(pictureNames, introPictures)
+			g.playAmigaIntro()
+			g.free(g.d16(introPictures))
+		}
+		g.silentMenu()
 		return
 	}
 	for _, f := range [...]file{
-		{0x773D, introAnimation}, {pictureNames, introPictures}, {0x77D1, scrollFile},
+		{animationName, introAnimation}, {pictureNames, introPictures}, {0x77D1, scrollFile},
 		{0x780F, groundFile}, {0x784B, skyFile},
 	} {
 		g.load(f.name, f.to)
 	}
-	in := &intro{from: &black, to: &black, left: fadeFull, speed: 4,
+	in := &dosIntro{from: &black, to: &black, left: fadeFull, speed: 4,
 		pictures:  g.file(introPictures),
 		animation: g.file(introAnimation)}
 	in.makePalettes()
@@ -113,6 +121,27 @@ func (g *Game) playIntro() {
 	}
 }
 
+// playAmigaIntro shows that of the CD32 version.
+func (g *Game) playAmigaIntro() {
+	g.setIntroMode() // for the host, which has another picture to show
+	g.Picture = image.NewRGBA(image.Rect(0, 0, intro.Width, intro.Height))
+	defer func() { g.Picture = nil }()
+	file := g.file(introPictures)
+	err := intro.Play(file, func(start bool) bool {
+		if start {
+			g.c.ECX = 0x0F
+			g.askMenuDriver(drvStart)
+		}
+		g.askMenuDriver(drvPoll)
+		g.c.Hook(introRetrace)
+		return !g.introKey()
+	}, g.Picture)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "The intro ended:", err)
+	}
+	g.askMenuDriver(drvSilent)
+}
+
 // file is the contents of one that was loaded.
 func (g *Game) file(selector uint32) []byte { return g.c.Mem[g.layer(selector):] }
 
@@ -123,6 +152,9 @@ func (g *Game) introKey() bool {
 }
 
 const (
+	animationName  = 0x773D // empty in the files made of the Amiga's
+	pictureNames   = 0x7792
+	introSong      = 0x80BC // its name
 	menuDriverName = 0x6360
 	menuSong       = 0x80CA // its name
 )
@@ -163,20 +195,20 @@ func (g *Game) setIntroMode() {
 
 // The picture is 120 lines, each shown twice; or 240 lines; or 400.
 
-func (g *Game) show120(in *intro) {
+func (g *Game) show120(in *dosIntro) {
 	g.setStart(0)
 	g.introFrame(in)
 	g.registers(crtcPort, [][2]uint8{{0x07, 0x3E}, {0x09, 0x41}, {0x12, 0x21}})
 	g.setStart(0)
 }
 
-func (g *Game) show240(in *intro) {
+func (g *Game) show240(in *dosIntro) {
 	g.setStart(introAbove)
 	g.introFrame(in)
 	g.register(crtcPort, 0x09, 0x40)
 }
 
-func (g *Game) show400(in *intro) {
+func (g *Game) show400(in *dosIntro) {
 	g.setStart(introPicture)
 	g.introFrame(in)
 	g.registers(crtcPort, [][2]uint8{{0x09, 0x40}, {0x07, 0x3E}, {0x12, 0x8F}, {0x14, 0}, {0x16, 0}, {0x17, 0xE3},
@@ -184,14 +216,11 @@ func (g *Game) show400(in *intro) {
 }
 
 // introFrame does a step of fading and waits for the retrace (6E35h).
-func (g *Game) introFrame(in *intro) {
-	const (
-		retrace = 0x6E26 // where the host takes over
-		border  = 63     // a colour that stays black
-	)
+func (g *Game) introFrame(in *dosIntro) {
+	const border = 63 // a colour that stays black
 	g.askMenuDriver(drvPoll)
 	if in.left <= 0 {
-		g.c.Hook(retrace)
+		g.c.Hook(introRetrace)
 		return
 	}
 	in.left -= in.speed
@@ -201,31 +230,31 @@ func (g *Game) introFrame(in *intro) {
 		now[i] = uint8((uint16(in.from[i])*of + uint16(in.to[i])*(fadeFull-of)) >> 6)
 	}
 	clear(now[3*border:][:3])
-	g.c.Hook(retrace)
+	g.c.Hook(introRetrace)
 	g.c.Out(colourPort, 0)
 	for _, x := range now {
 		g.c.Out(colourPort+1, x)
 	}
 }
 
-func (in *intro) fade(from, to *palette, speed int8) {
+func (in *dosIntro) fade(from, to *palette, speed int8) {
 	in.from, in.to, in.left, in.speed = from, to, fadeFull, speed
 }
 
 // fadeKept fades to a copy.
-func (in *intro) fadeKept(from *palette, to []byte, speed int8) {
+func (in *dosIntro) fadeKept(from *palette, to []byte, speed int8) {
 	copy(in.kept[:], to)
 	in.fade(from, &in.kept, speed)
 }
 
 // picture gives one of the file.
-func (in *intro) picture(number int) []byte {
+func (in *dosIntro) picture(number int) []byte {
 	return in.pictures[binary.LittleEndian.Uint32(in.pictures[4*number:]):]
 }
 
 // makePalettes makes two for the animations: 32 colours, of 4 bits each, with
 // and without what the two planes above them add (6FC0h).
-func (in *intro) makePalettes() {
+func (in *dosIntro) makePalettes() {
 	colours := in.picture(animationPicture)
 	put := func(p *palette, block int, add [3]uint8, half bool) {
 		for i := range 32 {
@@ -252,7 +281,7 @@ func (in *intro) makePalettes() {
 	}
 }
 
-func (g *Game) drawAnimationPicture(in *intro) {
+func (g *Game) drawAnimationPicture(in *dosIntro) {
 	const size, colours = 120 * introRow, 0x40
 	dots := in.picture(animationPicture)[colours:]
 	for plane := range uint32(4) {
@@ -271,8 +300,8 @@ const (
 
 // runEvents runs those whose time has come. They may take some frames
 // (7029h).
-func (g *Game) runEvents(in *intro) {
-	show := func(number, rows int, mode func(*intro)) { g.showPicture(in, number, rows, mode) }
+func (g *Game) runEvents(in *dosIntro) {
+	show := func(number, rows int, mode func(*dosIntro)) { g.showPicture(in, number, rows, mode) }
 	for {
 		g.askMenuDriver(drvTicks)
 		now := g.c.EAX
@@ -317,7 +346,7 @@ func (g *Game) runEvents(in *intro) {
 
 // showPicture draws one, a plane in a frame, and fades it in from white
 // (6C82h, 6D50h).
-func (g *Game) showPicture(in *intro, number, rows int, mode func(*intro)) {
+func (g *Game) showPicture(in *dosIntro, number, rows int, mode func(*dosIntro)) {
 	picture := in.picture(number)
 	size := rows * introRow
 	for plane := range 4 {
@@ -348,7 +377,7 @@ func (g *Game) flip(at uint32, planes uint8) {
 
 // animate120 draws the next picture of the animations: what changes in the
 // two highest bits of the colours (6BB1h).
-func (g *Game) animate120(in *intro) {
+func (g *Game) animate120(in *dosIntro) {
 	const (
 		skip = 0x10 // and more: bytes that stay, or 0 for a word with their number
 		end  = 0xFF
@@ -380,7 +409,7 @@ func (g *Game) animate120(in *intro) {
 }
 
 // scrollText shows the sky and the text over it.
-func (g *Game) scrollText(in *intro) {
+func (g *Game) scrollText(in *dosIntro) {
 	const lines, last = 0x780, 0x21
 	in.fadeKept(&white, g.skyColours(), 2)
 	g.introFrame(in)

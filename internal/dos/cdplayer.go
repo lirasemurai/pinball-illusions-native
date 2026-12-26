@@ -13,7 +13,7 @@ const sectorFrames = sound.Rate / cdaudio.SectorsPerSecond
 // cdPlayer is the CD drive. It counts what it plays, so that it can go on at
 // the same place in another run, and while it is muted it only counts.
 type cdPlayer struct {
-	player        *cdaudio.Player
+	player        discPlayer
 	track         int // 0 when it is stopped
 	start         int // a sector
 	total, played int // frames of sound

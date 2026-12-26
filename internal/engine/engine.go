@@ -227,10 +227,14 @@ func (e *Engine) stop() {
 // frame is how long the current frame is, in ns: the intro and the modes other
 // than the default one run at the VGA's 60 Hz, the rest at its 70.
 func (e *Engine) frame() float64 {
-	if e.m.VGA.Refresh() == 60 {
+	switch rate := e.m.Refresh(); rate {
+	case 60:
 		return 1e9 / 59.94
+	case 70:
+		return 1e9 / 70.086
+	default: // the Amiga's intro
+		return 1e9 / float64(rate)
 	}
-	return 1e9 / 70.086
 }
 
 func (e *Engine) step() {
@@ -286,6 +290,13 @@ func (e *Engine) Advance(ns int64, sink func([]byte) error) error {
 func (e *Engine) Next() int64 { return int64(e.due) + 1 }
 
 func (e *Engine) render() {
+	if p := e.m.Picture(); p != nil {
+		if e.img == nil || e.img.Rect != p.Rect {
+			e.img = image.NewRGBA(p.Rect)
+		}
+		copy(e.img.Pix, p.Pix)
+		return
+	}
 	switch table := e.m.Screen() == dos.Table; {
 	case table && e.wholeTable():
 		e.picture = e.m.VGA.FullTable(e.picture, e.wholeBottom)
@@ -316,6 +327,8 @@ func Shape(p image.Point) image.Point {
 	switch {
 	case p == image.Pt(320, 400): // the logos in the intro, two lines for one
 		p.Y = 240
+	case p == image.Pt(640, 240): // the Amiga's intro, with half the lines
+		p.Y = 480
 	case p.Y == 290: // the intro, 290 of 480 lines, here not doubled
 		p.Y = 145
 	case p.Y == 224: // the menu, 448 lines where 400 fill the monitor

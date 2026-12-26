@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -68,7 +69,12 @@ func TestImportAmiga(t *testing.T) {
 	}
 	disc := t.TempDir()
 	cue := filepath.Join(disc, "game.cue")
-	for name, b := range map[string][]byte{"game (Track 01).bin": rawImage(names), "game (Track 02).bin": make([]byte, 2352*100), "game.cue": []byte("FILE")} {
+	sound := func(value byte, sectors int) []byte { return bytes.Repeat([]byte{value}, rawSector*sectors) }
+	const sheet = "FILE \"game (Track 01).bin\" BINARY\r\n  TRACK 01 MODE1/2352\r\n    INDEX 01 00:00:00\r\n" +
+		"FILE \"game (Track 02).bin\" BINARY\r\n  TRACK 02 AUDIO\r\n    INDEX 00 00:00:00\r\n    INDEX 01 00:00:20\r\n" +
+		"FILE \"game (Track 03).bin\" BINARY\r\n  TRACK 03 AUDIO\r\n    INDEX 01 00:00:00\r\n"
+	for name, b := range map[string][]byte{"game (Track 01).bin": rawImage(names), "game (Track 02).bin": sound(2, 100), "game (Track 03).bin": sound(3, 100),
+		"game.cue": []byte(sheet)} {
 		if err := os.WriteFile(filepath.Join(disc, name), b, 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -81,6 +87,17 @@ func TestImportAmiga(t *testing.T) {
 		b, _ := os.ReadFile(filepath.Join(to, image))
 		if tables, err := checkImage(b); tables != amiga.Tables || err != nil {
 			t.Errorf("%s: %d tables, %v", source, tables, err)
+		}
+		if _, err := os.Stat(filepath.Join(to, "INTRO", "CD32.INT")); err != nil {
+			t.Error(err)
+		}
+		if source == dir { // no tracks there
+			continue
+		}
+		for name, want := range map[string][]byte{"Track02.bin": sound(2, 80), "Track03.bin": sound(3, 100)} {
+			if b, err := os.ReadFile(filepath.Join(to, music, name)); !bytes.Equal(b, want) {
+				t.Errorf("%s: %s has %d bytes, %v", source, name, len(b), err)
+			}
 		}
 	}
 	// what is missing or damaged is refused
@@ -95,6 +112,31 @@ func TestImportAmiga(t *testing.T) {
 		if err := Import(bad, filepath.Join(t.TempDir(), "Data")); err == nil {
 			t.Errorf("the game is imported with half of %s", name)
 		}
+	}
+}
+
+// TestCue reads the sheet of an image in one file.
+func TestCue(t *testing.T) {
+	dir := t.TempDir()
+	image := filepath.Join(dir, "ALL.BIN")
+	os.WriteFile(image, make([]byte, 400*rawSector), 0o644)
+	sheet := filepath.Join(dir, "all.cue")
+	os.WriteFile(sheet, []byte("FILE \"C:\\old\\all.bin\" BINARY\nTRACK 01 MODE1/2352\nINDEX 01 00:00:00\n"+
+		"TRACK 02 AUDIO\nINDEX 00 00:01:00\nINDEX 01 00:02:00\nTRACK 03 AUDIO\nINDEX 01 00:04:10\n"), 0o644)
+	data, list, err := readCue(sheet)
+	want := []audioTrack{{2, image, 150 * rawSector, 310 * rawSector}, {3, image, 310 * rawSector, 0}}
+	if err != nil || data != image || !slices.Equal(list, want) {
+		t.Errorf("%s: %v, %v", data, list, err)
+	}
+	if err := list[1].copyTo(dir); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(filepath.Join(dir, "Track03.bin")); err != nil || info.Size() != 90*rawSector {
+		t.Error(info, err)
+	}
+	os.WriteFile(sheet, []byte("FILE nothing.bin BINARY\nTRACK 02 AUDIO\nINDEX 01 99:99\nINDEX 01 00:00:00"), 0o644)
+	if _, list, _ := readCue(sheet); len(list) != 0 {
+		t.Error("tracks without a file:", list)
 	}
 }
 

@@ -24,8 +24,7 @@ const (
 	afterTrack   = 0x9CE6 // order to play after the CD track, 0 to repeat it
 	firstMusic   = 0xF470 // the table's record: ?, kind, order, slot, track, options
 
-	menuCD    = 0x1534 // 1 while the menu's CD track plays; its module waits
-	menuTrack = 51
+	menuCD = 0x1534 // 1 while the menu's CD track plays; its module waits
 
 	startTrack = 0x9BE5 // the call that plays the table's first CD track
 	musicFrame = 0x9DC7 // the music's part of a frame
@@ -64,11 +63,11 @@ type Audio struct {
 // NewAudio gives m sound; without it, the game runs as in tools/oracle.py.
 // CD tracks come from the folder MUSIC in the game's.
 func (m *Machine) NewAudio(useCD bool) (*Audio, error) {
-	disc, err := cdaudio.Open(filepath.Join(m.dir, "MUSIC"), dataSectors)
+	player, err := openDisc(filepath.Join(m.dir, "MUSIC"))
 	if err != nil {
 		return nil, fmt.Errorf("CD music: %w", err)
 	}
-	a := &Audio{Driver: sound.New(), cd: &cdPlayer{player: cdaudio.NewPlayer(disc, sound.Rate)}, useCD: useCD, volume: 255}
+	a := &Audio{Driver: sound.New(), cd: &cdPlayer{player: player}, useCD: useCD, volume: 255}
 	a.Driver.Silent = a.silent
 	m.audio = a
 	return m.audio, nil
@@ -173,16 +172,20 @@ func (a *Audio) attractAgain(m *Machine) {
 // menuFrame runs in every frame of the menu. When a table was left, its music
 // is a CD track, and its module only when that has ended.
 func (a *Audio) menuFrame(m *Machine) {
-	on := &m.C.Mem[Base+menuCD]
+	on, menuTrack := &m.C.Mem[Base+menuCD], uint16(51)
+	if m.game != nil {
+		menuTrack = uint16(m.game.MenuTrack())
+	}
 	a.inMenu = a.inMenu || *on == 1
 	a.event = false
 	switch {
 	case !a.inMenu:
 	case *on == 1 && !(a.UseCD() && a.cd.Playing()):
 		*on = 0
+		a.cd.Stop() // or it would go on when the modules are chosen
 		a.Driver.SetVolume(256)
 	case a.change && a.UseCD() && a.has(menuTrack):
-		start, _ := a.cd.Disc().Start(menuTrack)
+		start, _ := a.cd.Disc().Start(int(menuTrack))
 		if t, ok := a.cd.Disc().Find(start); ok && a.cd.Play(t.Start, t.Sectors) == nil {
 			*on = 1
 			a.Driver.SetVolume(0)

@@ -37,7 +37,7 @@ func converted(t *testing.T) map[string][]byte {
 // different are the files that are not the same as in the DOS version, apart
 // from what lies on both sides of the pictures: the Amiga's have other
 // collision maps, and what nobody sees differs.
-var different = []string{"CHOOSER/", "FLIPDAT1.M", "ALLANIMS.MGL", "MASK1", "MUSIC", "S001/MASKS/MASKS.MGL",
+var different = []string{"CHOOSER/", "FLIPDAT1.M", "ALLANIMS.MGL", "MASK1", "MUSIC", "MOD.INT", "S001/MASKS/MASKS.MGL",
 	"S001/PIXELS2", "S003/LINK2", "S003/MASK2", "S003/PIXELS2", "S003/SPECIAL/", "ILLUSION.386", "SDR", "SETSOUND", "SOURCE/"}
 
 // TestConvert compares the files with those of the DOS version in PI_GAME_DIR.
@@ -48,6 +48,7 @@ func TestConvert(t *testing.T) {
 		t.Skip("PI_GAME_DIR is not set")
 	}
 	same := 0
+	delete(files, "INTRO/CD32.INT") // only the Amiga has it
 	for _, name := range slices.Sorted(maps.Keys(files)) {
 		want, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(name)))
 		if err != nil {

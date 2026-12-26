@@ -1,15 +1,21 @@
 package amiga
 
 import (
+	"bytes"
 	"fmt"
+	"maps"
 	"slices"
+
+	"pinballillusions/internal/amiga/intro"
 )
 
 // Places in the DOS version's program, which the port reads its data from.
 const (
-	ballPictures = 0x26957 // where the code is that draws each table's
-	ballCode     = 0xE80
-	flipperShape = 0x14E4E // rows of a flipper at each angle, in the third byte
+	ballPictures  = 0x26957 // where the code is that draws each table's
+	ballCode      = 0xE80
+	introPictures = 0x7792 // names of files, which the program lacks at first
+	introSong     = 0x80BC
+	flipperShape  = 0x14E4E // rows of a flipper at each angle, in the third byte
 
 	fontHunk  = "m5"
 	menuHunk  = "n3"
@@ -212,6 +218,13 @@ func convertProgram(read func(string) ([]byte, error), balls [][]byte) (map[stri
 	if out["CHOOSER/MOD.MUS"], err = menuSong(song); err != nil {
 		return nil, err
 	}
+	if d, err := read("intro.bin"); err == nil {
+		if files, err := introFiles(d); err == nil { // else the game goes without
+			maps.Copy(out, files)
+			copy(image[introPictures:], "intro\\CD32.INT\x00")
+			copy(image[introSong:], "intro\\MOD.INT\x00")
+		}
+	}
 	out["SETSOUND/SETSOUND.DAT"] = optionTexts()
 	out["NOSOUND.SDR"] = []byte{0xCB} // a driver that returns; the port has its own
 
@@ -219,4 +232,31 @@ func convertProgram(read func(string) ([]byte, error), balls [][]byte) (map[stri
 	little.PutUint32(header[4:], uint32(len(image)))
 	out["ILLUSION.386"] = append(header, image...)
 	return out, nil
+}
+
+// introFiles makes the files of the intro.
+func introFiles(d []byte) (map[string][]byte, error) {
+	const sizeBefore = 4
+	var parts [4][]byte // the program, the pictures, the copper lists and the music
+	for i := range parts {
+		at := bytes.Index(d, []byte("ATN!"))
+		if at < 0 {
+			return nil, errOther
+		}
+		d = d[at:]
+		p, err := explode(d)
+		if err != nil {
+			return nil, err
+		}
+		if len(p) < sizeBefore {
+			return nil, errOther
+		}
+		parts[i], d = p[sizeBefore:], d[1:]
+	}
+	pictures, err := intro.Pack(parts[0], parts[1], parts[2])
+	if err != nil {
+		return nil, err
+	}
+	song, err := unpackSong(parts[3], "")
+	return map[string][]byte{"INTRO/CD32.INT": pictures, "INTRO/MOD.INT": song}, err
 }

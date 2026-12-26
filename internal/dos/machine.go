@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"image"
 	"os"
 	"path/filepath"
 	"runtime/debug"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/voobrazimoe/pinball-fantasies-native/trilogy/cdaudio"
 
+	amigaintro "pinballillusions/internal/amiga/intro"
 	"pinballillusions/internal/port"
 	"pinballillusions/internal/vga"
 	"pinballillusions/internal/x86"
@@ -284,6 +286,22 @@ func (m *Machine) endFrame() {
 	m.nextFrame()
 }
 
+// Picture is what is on the screen instead of the VGA's picture, or nil.
+func (m *Machine) Picture() *image.RGBA {
+	if m.game == nil {
+		return nil
+	}
+	return m.game.Picture
+}
+
+// Refresh is the number of frames per second.
+func (m *Machine) Refresh() int {
+	if m.Picture() != nil {
+		return amigaintro.Rate
+	}
+	return m.VGA.Refresh()
+}
+
 // showDrawn calls OnDrawn if the frame's picture has not been shown.
 func (m *Machine) showDrawn() {
 	if m.undrawn && m.OnDrawn != nil && !m.OnDrawn(m) {
@@ -298,7 +316,7 @@ func (m *Machine) nextFrame() {
 	if m.OnFrame != nil && !m.OnFrame(m) {
 		panic(exit{ErrStopped})
 	}
-	m.time += clock / m.VGA.Refresh()
+	m.time += clock / m.Refresh()
 	m.Frame++
 	for _, f := range []uint32{0x0E, 0x0F} {
 		if a, ok := m.callbacks[f]; ok {
