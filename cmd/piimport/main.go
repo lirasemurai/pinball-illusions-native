@@ -1,5 +1,5 @@
 // Command piimport unpacks the game from a GOG installer, a GOG installation, a
-// CD image or a folder, as the app does at its first start, for the tests and
+// CD image, disk images or a folder, as the app does at its first start, for the tests and
 // tools.
 package main
 

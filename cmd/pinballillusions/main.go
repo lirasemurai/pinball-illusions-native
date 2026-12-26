@@ -32,7 +32,8 @@ func importDialog() launch.Game {
 		Title: "Pinball Illusions",
 		Text: "Pinball Illusions needs the original files.\n\n" +
 			"Choose the game's DOS or CD folder, a CD image,\n" +
-			"a GOG installation or the GOG installer\n" +
+			"a GOG installation, the GOG installer or\n" +
+			"the images of the Amiga version's disks\n" +
 			"(the file or the folder it is in).\n" +
 			"The originals stay unchanged.",
 		PickTitle: "Choose the Pinball Illusions folder, a GOG installation or the GOG installer",

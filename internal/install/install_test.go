@@ -115,6 +115,44 @@ func TestImportAmiga(t *testing.T) {
 	}
 }
 
+// TestImportDisks imports PI_DISKS_DIR, a folder with the images of the floppy
+// version, and refuses it with one of them missing.
+func TestImportDisks(t *testing.T) {
+	dir := os.Getenv("PI_DISKS_DIR")
+	if dir == "" {
+		t.Skip("PI_DISKS_DIR is not set")
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	part := t.TempDir()
+	var disks []string
+	for _, e := range entries {
+		if isDisk(e.Name()) {
+			disks = append(disks, filepath.Join(dir, e.Name()))
+		}
+	}
+	for _, name := range disks[1:] {
+		if err := copyFile(name, filepath.Join(part, filepath.Base(name))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, source := range []string{dir, disks[2]} {
+		to := filepath.Join(t.TempDir(), "Data")
+		if err := Import(source, to); err != nil {
+			t.Fatalf("%s: %v", source, err)
+		}
+		b, _ := os.ReadFile(filepath.Join(to, image))
+		if tables, err := checkImage(b); tables != amiga.Tables || err != nil {
+			t.Errorf("%s: %d tables, %v", source, tables, err)
+		}
+	}
+	if err := Import(part, filepath.Join(t.TempDir(), "Data")); err == nil || !strings.Contains(err.Error(), "four images") {
+		t.Errorf("with a disk missing: %v", err)
+	}
+}
+
 // TestCue reads the sheet of an image in one file.
 func TestCue(t *testing.T) {
 	dir := t.TempDir()

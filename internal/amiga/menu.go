@@ -102,6 +102,11 @@ func addMenu(image, texts []byte, tables []string) error {
 		put(menuPages[1][i], 118, slices.Concat(frame(info, right), lines))
 		put(menuPages[2][i], 96, slices.Clone(lines))
 	}
+	for i := len(tables); i < len(menuPages[0]); i++ { // the port draws all pages
+		for _, places := range menuPages {
+			put(places[i], 1, nil)
+		}
+	}
 	image[tableCount] = byte(len(tables))
 
 	shown := []creditPage{titlePage}

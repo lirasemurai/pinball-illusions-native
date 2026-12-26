@@ -17,7 +17,8 @@ import (
 	"pinballillusions/internal/dos"
 )
 
-// source gives the files of the CD32 version, in PI_CD32_DIR.
+// source gives the files of the CD32 version, in PI_CD32_DIR. Those of the floppy
+// version do too.
 func source(t *testing.T) func(string) ([]byte, error) {
 	dir := os.Getenv("PI_CD32_DIR")
 	if dir == "" {
@@ -107,6 +108,37 @@ func play(t *testing.T, dir string, table, frames int) (sums []uint64) {
 	return sums
 }
 
+// TestFloppy converts the files of the floppy version, in PI_FLOPPY_DIR. They
+// have to give the same as the CD32's, but for texts that are not the same or
+// that the port does not show.
+func TestFloppy(t *testing.T) {
+	dir := os.Getenv("PI_FLOPPY_DIR")
+	if dir == "" {
+		t.Skip("PI_FLOPPY_DIR is not set")
+	}
+	got, err := Convert(func(name string) ([]byte, error) { return os.ReadFile(filepath.Join(dir, name)) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := converted(t)
+	if len(got) != len(want) {
+		t.Errorf("%d files, not %d", len(got), len(want))
+	}
+	const texts = 240 // bytes
+	for name, b := range want {
+		differ := 0
+		for i := range min(len(b), len(got[name])) {
+			if b[i] != got[name][i] {
+				differ++
+			}
+		}
+		text := name == "ILLUSION.386" || strings.HasSuffix(name, ".BPC")
+		if len(b) != len(got[name]) || differ > 0 && !text || differ > texts {
+			t.Errorf("%s: %d bytes, not %d, and %d differ", name, len(got[name]), len(b), differ)
+		}
+	}
+}
+
 func save(t *testing.T, files map[string][]byte) (dir string) {
 	dir = t.TempDir()
 	for name, b := range files {
@@ -142,6 +174,7 @@ func TestPlay(t *testing.T) {
 			}
 			name := fmt.Sprintf("SOURCE/T%03d.BPC", no+1)
 			f[name] = bytes.Replace(f[name], []byte(" AMIGA CD32  "), []byte("PC VERSION BY"), 1)
+			f[name] = bytes.Replace(f[name], []byte("    AMIGA    "), []byte("PC VERSION BY"), 1)
 			f[name] = bytes.Replace(f[name], []byte("    VERSION     "), []byte("FRONTLINE DESIGN"), 1)
 		}
 		mixed = save(t, f)

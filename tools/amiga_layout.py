@@ -1,10 +1,10 @@
-"""Find where the DOS version's data lie in the files of the Amiga CD32
-version, and write that down for internal/amiga.
+"""Find where the DOS version's data lie in the files of an Amiga version, and
+write that down for internal/amiga.
 
-Usage: python3 amiga_layout.py GAME CD32 OUTDIR
+Usage: python3 amiga_layout.py GAME AMIGA OUTDIR
 
-GAME is the unpacked DOS game (tools/pmax.py), CD32 the files of the CD32
-disc. Writes OUTDIR/table1.txt to table3.txt, program.txt and font.txt. Needs numpy and
+GAME is the unpacked DOS game (tools/pmax.py), AMIGA the files of the CD32
+disc or of the four floppy disks. Writes OUTDIR/table1.txt to table3.txt, program.txt and font.txt. Needs numpy and
 capstone.
 
 Both versions come from the same 68000 source, so nearly all data of the DOS
@@ -63,7 +63,8 @@ UNUSED = [
 UNUSED_NAMES = rb'data\\s00\d\\(?i:mod@|special/|ball|masks\\mm)[\w@.]*|[^\0]{0,16}\xcd\xfd'
 
 # Texts that are not true of the Amiga's version. The length stays.
-TEXTS = [(b'PC VERSION BY', b' AMIGA CD32  '), (b'FRONTLINE DESIGN', b'    VERSION     ')]
+# {} is the version.
+TEXTS = [(b'PC VERSION BY', b'{}'), (b'FRONTLINE DESIGN', b'    VERSION     ')]
 
 
 def swapped(b, n):
@@ -355,18 +356,20 @@ def hunks(path, prefix=''):
 
 
 def main():
-    game, cd32, out = sys.argv[1:]
+    game, amiga, out = sys.argv[1:]
     os.makedirs(out, exist_ok=True)
+    with open(os.path.join(amiga, 'main.bin'), 'rb') as f:
+        version = b'    AMIGA    ' if f.read(4) == hunk.PACKED else b' AMIGA CD32  '
     which = os.environ.get('ONLY', '123p')
     for n in '123':
         if n not in which:
             continue
-        sources = hunks(os.path.join(cd32, 'Table00%s.bin' % n))
+        sources = hunks(os.path.join(amiga, 'Table00%s.bin' % n))
         layout = Layout(os.path.join(game, 'SOURCE', 'T00%s.BPC' % n), sources)
         near = [struct.unpack_from('<I', layout.dos, 4 * k)[0]
                 - struct.unpack_from('>I', sources['0'][0], 4 * k)[0] for k in (31, 34, 35, 36, 37)]
         for old, new in TEXTS:
-            layout.dos = layout.dos.replace(old, new)
+            layout.dos = layout.dos.replace(old, new.replace(b'{}', version))
         unused = [m.span() for m in re.finditer(UNUSED_NAMES, layout.dos, re.S)]
         layout.follow(near)
         layout.search()
@@ -376,8 +379,8 @@ def main():
         layout.write(os.path.join(out, 'table%s.txt' % n),
                      lambda at: any(a <= at < b for a, b in unused), more)
     if 'p' in which:
-        sources = hunks(os.path.join(cd32, 'main.bin'), 'm')
-        sources.update(hunks(os.path.join(cd32, 'menudata.bin'), 'n'))
+        sources = hunks(os.path.join(amiga, 'main.bin'), 'm')
+        sources.update(hunks(os.path.join(amiga, 'menudata.bin'), 'n'))
         layout = Layout(os.path.join(game, 'ILLUSION.386'), sources)
         layout.search()
         layout.write(os.path.join(out, 'program.txt'),

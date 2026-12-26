@@ -36,7 +36,7 @@ BOOL pf_storage_prepare(NSString **data,NSString **state,NSError **error) {
         if (!folder) {
             NSOpenPanel *panel=[NSOpenPanel openPanel];
             panel.canChooseDirectories=YES; panel.canChooseFiles=YES; panel.allowsMultipleSelection=NO;
-            panel.message=@"Choose the game's DOS or CD folder, a CD image, a GOG installation or the GOG installer.";
+            panel.message=@"Choose the game's DOS or CD folder, a CD image, a GOG installation, the GOG installer or the images of the Amiga version's disks.";
             panel.prompt=@"Choose";
             if ([panel runModal]!=NSModalResponseOK) return NO;
             folder=panel.URL.path;

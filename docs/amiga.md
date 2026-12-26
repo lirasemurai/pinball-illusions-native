@@ -1,12 +1,15 @@
-# The Amiga CD32 version
+# The Amiga versions
 
 The Amiga version came first; the DOS version is a translation of its 68000
-source. The port can import the files of the CD32 disc and plays them as it
-plays those of DOS: `internal/amiga` makes the DOS version's files of them, and
-the rest of the port does not know the difference.
+source. The port can import the files of the CD32 disc or of the four floppy
+disks and plays them as it plays those of DOS: `internal/amiga` makes the DOS
+version's files of them, and the rest of the port does not know the difference.
+No Amiga code runs.
 
-Choose the disc image (the `.cue`, or the `.bin` of track 1), its folder, or a
-folder with the files of the disc.
+Of the CD32 version choose the disc image (the `.cue`, or the `.bin` of track 1),
+its folder, or a folder with the files of the disc. Of the floppy version choose
+the folder with the images of all four disks, in the ADF or IPF format, one of
+these images, or a folder with the files of all disks.
 
 ## What is different
 
@@ -23,9 +26,12 @@ folder with the files of the disc.
 With the maps of the DOS version put in, every frame of a game is the same as
 there: `TestPlay` in `internal/amiga` plays 8000 frames on each table.
 
+The floppy version has the same tables, pictures, music and maps as the CD32's.
+It has no audio tracks, so all music comes from the modules.
+
 ## How the files are made
 
-| Of the CD32 version | come |
+| Of the Amiga version | come |
 | --- | --- |
 | `Table001.bin` to `Table003.bin` | the rules and records, maps, pictures, lamps, targets, animations and music of the tables |
 | `main.bin` | the program's data, the display's fonts |
@@ -37,13 +43,22 @@ there: `TestPlay` in `internal/amiga` plays 8000 frames on each table.
 | `intro.bin` | the intro and its music; without it, or with another, there is no intro |
 
 Most data are the same but for the order of the bytes, and lie elsewhere. The
-lists in `internal/amiga/layout` say which part goes where. They come from
+lists in `internal/amiga/layout`, for each of the two versions, say which part goes where. They come from
 `tools/amiga_layout.py`, which compares the two versions:
 
-    python3 tools/amiga_layout.py GAME CD32 build/layout
+    python3 tools/amiga_layout.py GAME AMIGA build/layout
 
 They also have the small values that only the DOS version has, such as numbers of
 sounds for its driver or the places of texts on its screen.
+
+### The floppy disks
+
+`internal/amiga/floppy` reads the images. An IPF describes the tracks as they are
+on the disk, with the marks between the sectors; those of this game are ordinary
+AmigaDOS ones. The files have the same names as on the CD32 disc. Their programs
+are not in the Amiga's own form but in one of the game's loader, which begins
+with `TSL!` and has each part packed by the File Imploder (`readPacked` in
+`internal/amiga/hunk.go`).
 
 ### The intro
 
@@ -66,4 +81,6 @@ Without them the game plays its modules, as the DOS version does.
 
 `PI_CD32_DIR` names the folder with the CD32 files for the tests of
 `internal/amiga`, `internal/engine` and `internal/install`; with `PI_GAME_DIR` they compare the
-result with the DOS version.
+result with the DOS version. `PI_FLOPPY_DIR`, the files of the floppy disks, and
+`PI_DISKS_DIR`, a folder with their images, do so for the floppy version, whose
+converted files have to equal the CD32's but for a few texts.

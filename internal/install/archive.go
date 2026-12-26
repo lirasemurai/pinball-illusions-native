@@ -192,7 +192,7 @@ func (c *coder) normalize() {
 func openProgram(dir string) (*os.File, []archived, error) {
 	f, err := os.Open(find(dir, program))
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s is missing: choose the game's DOS or CD folder, a GOG installation, the GOG installer or an Amiga CD32 disc image", program)
+		return nil, nil, fmt.Errorf("%s is missing: choose the game's DOS or CD folder, a GOG installation, the GOG installer, an Amiga CD32 disc image or the images of the Amiga's four disks", program)
 	}
 	files, err := list(f)
 	if err != nil {

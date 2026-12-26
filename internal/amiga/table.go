@@ -47,6 +47,7 @@ type game struct{ hunk, plane1, plane2, size int }
 
 // A table says what the header does not.
 type table struct {
+	later    int    // bytes that the pictures in hunkData lie behind on the floppy disks
 	targets  part   // size is their number
 	shapes   []part // of the drop targets
 	pictures []game
@@ -54,11 +55,13 @@ type table struct {
 
 var tables = [...]table{
 	{
+		later:    6,
 		targets:  part{hunkMarks, 0x744, 14},
 		shapes:   []part{{hunkMarks, 0x730, 20}},
 		pictures: []game{{hunkData, 0x8BAA, 0x8BAA + bigPicture, bigPicture}},
 	},
 	{
+		later:   4,
 		targets: part{hunkMarks, 0x622, 8},
 		shapes:  []part{{}}, // none
 		pictures: []game{{hunkData, 0x8786, 0x8786 + bigPicture, bigPicture},
@@ -87,7 +90,7 @@ const shootOut, shootOutSize = 0x898A, 0x200
 
 // convertTable makes the DOS version's files of table no, from 1, of the
 // Amiga's, and gives the picture of its ball.
-func convertTable(no int, program []byte) (files map[string][]byte, ball []byte, err error) {
+func convertTable(version edition, no int, program []byte) (files map[string][]byte, ball []byte, err error) {
 	hunks, err := readHunks(program)
 	if err != nil {
 		return nil, nil, err
@@ -105,6 +108,10 @@ func convertTable(no int, program []byte) (files map[string][]byte, ball []byte,
 	for i, h := range hunks {
 		sources[fmt.Sprint(i)] = h
 	}
+	later := 0
+	if version == floppy {
+		later = t.later
+	}
 	cut := func(hunk, at, size int) []byte {
 		d := hunks[hunk]
 		if at < 0 || size < 0 || at+size > len(d) {
@@ -120,7 +127,7 @@ func convertTable(no int, program []byte) (files map[string][]byte, ball []byte,
 		return 0
 	}
 
-	module, err := build(fmt.Sprintf("table%d", no), sources)
+	module, err := version.build(fmt.Sprintf("table%d", no), sources)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -140,7 +147,7 @@ func convertTable(no int, program []byte) (files map[string][]byte, ball []byte,
 	out[dir+"HIDE1.M"] = cut(hunkMasks, hide1, mask2Size)
 	out[dir+"HIDE2.M"] = cut(hunkMasks, hide2, mask2Size)
 	if no == 1 {
-		out[dir+"SPECIAL/VM_RANDO.BIN"] = cut(hunkData, shootOut, shootOutSize)
+		out[dir+"SPECIAL/VM_RANDO.BIN"] = cut(hunkData, shootOut+later, shootOutSize)
 	}
 	out[dir+"ANGLE1"] = cut(hunkData, 0, angleSize)
 	out[dir+"ANGLE2"] = cut(hunkData, angleSize, angleSize)
@@ -180,6 +187,10 @@ func convertTable(no int, program []byte) (files map[string][]byte, ball []byte,
 		shapes = append(shapes, cut(p.hunk, p.at, p.size))
 	}
 	for _, p := range t.pictures {
+		if p.hunk == hunkData {
+			p.plane1 += later
+			p.plane2 += later
+		}
 		planes := slices.Concat(cut(p.hunk, p.plane1, p.size), cut(p.hunk, p.plane2, p.size))
 		if !short {
 			pictures = append(pictures, dots(planes, 4*p.size, p.size))

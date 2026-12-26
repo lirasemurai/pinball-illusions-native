@@ -1,6 +1,6 @@
 // Package install imports the player's own game: ILLUSION.EXE, whose archive
 // holds all of its files, and the CD's music as GOG ships it, or the files of
-// the Amiga CD32 version, which are converted. The files are unpacked into the
+// an Amiga version, on the CD32 disc or floppy disks, which are converted. The files are unpacked into the
 // app's storage; the source is never changed.
 package install
 
@@ -94,7 +94,7 @@ func checkImage(b []byte) (tables int, err error) {
 			}
 		}
 	}
-	return 0, errors.New("this version of Pinball Illusions is not supported: the port needs the files of the DOS CD version or of the Amiga CD32 one")
+	return 0, errors.New("this version of Pinball Illusions is not supported: the port needs the files of the DOS CD version or of an Amiga one")
 }
 
 // Source finds the game in what the player chooses. The CD's program and its
@@ -123,9 +123,11 @@ func (s *Source) Check(dir string) error {
 	if Complete(dir) {
 		return nil
 	}
-	if find(dir, program) == "" && isAmiga(dir) {
-		_, err := convert(dir)
-		return err
+	if find(dir, program) == "" {
+		if read := amigaFiles(dir); read != nil {
+			_, err := amiga.Convert(read)
+			return err
+		}
 	}
 	f, files, err := openProgram(dir)
 	if err != nil {
@@ -150,27 +152,10 @@ func (s *Source) Copy(dir, stage string) error {
 	if Complete(dir) {
 		return os.CopyFS(stage, os.DirFS(dir))
 	}
-	if find(dir, program) == "" && isAmiga(dir) {
-		files, err := convert(dir)
-		if err != nil {
-			return err
+	if find(dir, program) == "" {
+		if read := amigaFiles(dir); read != nil {
+			return s.copyAmiga(read, stage)
 		}
-		for name, b := range files {
-			if err := write(stage, name, b); err != nil {
-				return err
-			}
-		}
-		for i, t := range s.amiga {
-			if i == 0 {
-				if err := os.MkdirAll(filepath.Join(stage, music), 0o755); err != nil {
-					return err
-				}
-			}
-			if err := t.copyTo(filepath.Join(stage, music)); err != nil {
-				return err
-			}
-		}
-		return nil
 	}
 	f, files, err := openProgram(dir)
 	if err != nil {
@@ -207,6 +192,32 @@ func (s *Source) Copy(dir, stage string) error {
 	return nil
 }
 
+// copyAmiga writes the files made of an Amiga version's into stage, and the
+// tracks of its disc.
+func (s *Source) copyAmiga(read reader, stage string) error {
+	files, err := amiga.Convert(read)
+	if err != nil {
+		return err
+	}
+	for name, b := range files {
+		if err := write(stage, name, b); err != nil {
+			return err
+		}
+	}
+	if len(s.amiga) == 0 {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Join(stage, music), 0o755); err != nil {
+		return err
+	}
+	for _, t := range s.amiga {
+		if err := t.copyTo(filepath.Join(stage, music)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // write puts a file with folders in its name, between slashes, into dir.
 func write(dir, name string, b []byte) error {
 	to := filepath.Join(dir, filepath.FromSlash(name))
@@ -214,22 +225,6 @@ func write(dir, name string, b []byte) error {
 		return err
 	}
 	return os.WriteFile(to, b, 0o644)
-}
-
-// isAmiga tells whether dir has files with the names of the Amiga CD32 version.
-func isAmiga(dir string) bool {
-	return find(dir, "main.bin") != "" && find(dir, "menudata.bin") != "" && find(dir, "Table001.bin") != ""
-}
-
-// convert makes the files of the DOS version of those of the Amiga's in dir.
-func convert(dir string) (map[string][]byte, error) {
-	return amiga.Convert(func(name string) ([]byte, error) {
-		b, err := os.ReadFile(find(dir, name))
-		if err != nil {
-			return nil, fmt.Errorf("%s is missing", name)
-		}
-		return b, nil
-	})
 }
 
 func tracks(dir string) (names []string) {
@@ -279,6 +274,8 @@ func Import(chosen, to string) error {
 	if errors.Is(err, original.ErrNotFound) {
 		if info, e := os.Stat(chosen); e == nil && info.IsDir() {
 			err = s.Check(chosen) // says what is missing
+		} else if e == nil && isDisk(chosen) {
+			err = s.Check(filepath.Dir(chosen))
 		}
 	}
 	if err != nil {

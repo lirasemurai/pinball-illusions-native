@@ -111,7 +111,7 @@ func flippers(d []byte, shapes []byte) ([]byte, error) {
 
 // convertProgram makes ILLUSION.386 and the files with fonts and pictures.
 // balls are those of the tables.
-func convertProgram(read func(string) ([]byte, error), balls [][]byte) (map[string][]byte, error) {
+func convertProgram(version edition, read func(string) ([]byte, error), balls [][]byte) (map[string][]byte, error) {
 	sources := map[string][]byte{}
 	for name, prefix := range map[string]string{"main.bin": "m", "menudata.bin": "n"} {
 		d, err := read(name)
@@ -126,7 +126,7 @@ func convertProgram(read func(string) ([]byte, error), balls [][]byte) (map[stri
 			sources[fmt.Sprint(prefix, i)] = h
 		}
 	}
-	program, err := build("program", sources)
+	program, err := version.build("program", sources)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +183,7 @@ func convertProgram(read func(string) ([]byte, error), balls [][]byte) (map[stri
 	}
 
 	const headerSize = 0x24
-	small, err := build("font", sources)
+	small, err := version.build("font", sources)
 	if err != nil {
 		return nil, err
 	}
