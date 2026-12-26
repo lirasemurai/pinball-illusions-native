@@ -77,7 +77,7 @@ func TestPlay(t *testing.T) {
 // TestShape: the intro's logos fill a 4:3 screen.
 func TestShape(t *testing.T) {
 	for from, to := range map[image.Point]image.Point{
-		{320, 400}: {320, 240}, {640, 400}: {640, 480}, {320, 200}: {320, 240}, {336, 350}: {336, 350}} {
+		{320, 400}: {320, 240}, {640, 240}: {640, 480}, {640, 400}: {640, 480}, {320, 200}: {320, 240}, {336, 350}: {336, 350}} {
 		if got := Shape(from); got != to {
 			t.Errorf("%v is shown as %v, not %v", from, got, to)
 		}
