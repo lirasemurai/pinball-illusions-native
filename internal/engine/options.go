@@ -34,5 +34,11 @@ func (e *Engine) optionRows() []port.Setting {
 		rows = append(rows, port.Setting{Name: "CRT", Next: e.nextCRT,
 			Value: func() string { return strings.ToUpper(crtNames[e.crt]) }})
 	}
+	if e.turnSupported {
+		turn, whole := e.turn, e.fullTable
+		rows = append(rows, port.Setting{Name: "ROTATE", Next: e.nextTurn,
+			Value: func() string { return e.turn.Label() },
+			Undo:  func() { e.setTurn(turn, whole) }})
+	}
 	return rows
 }
