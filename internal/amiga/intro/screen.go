@@ -49,7 +49,8 @@ func (s *screen) draw() {
 		mode   uint16
 		bank   int
 		low    bool
-		line   int // the next one
+		line   int // where the last picture ended or this one begins
+		waited int // the line that the copper has reached
 		later  int // lines, when the counter of the list has started over
 	)
 	for i := range s.image.Pix {
@@ -72,9 +73,7 @@ func (s *screen) draw() {
 		case reg == 0xFFFF: // the end
 			return
 		case reg&1 != 0: // wait for a line
-			y := int(reg >> 8)
-			until(y + later)
-			if y == 0xFF {
+			if waited = later + int(reg>>8); reg>>8 == 0xFF {
 				later = 0x100
 			}
 		case reg >= regPlanes && reg < regPlanes+4*maxPlanes:
@@ -84,7 +83,8 @@ func (s *screen) draw() {
 			} else {
 				*p = *p&^0xFFFF | uint32(value)
 			}
-		case reg == regMode:
+		case reg == regMode: // a picture begins or ends
+			until(waited)
 			mode = value
 		case reg == regBank:
 			bank, low = int(value>>13)*bankSize, value&lowBits != 0

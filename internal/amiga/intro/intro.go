@@ -149,13 +149,19 @@ func (p *player) wait() {
 	p.time++
 }
 
-// play runs the events, one in a picture at most.
+// play runs the events, one in a picture at most. The original is late after a
+// fade, and then rushes through some pictures of the animation; here they keep
+// their distance, and the next pause makes up for it.
 func (p *player) play() error {
+	const animated = 3 // at most, from one picture of the animation to the next
+	due, last := 0, 0  // the last event: when it was to be, and when it was
 	for at := 0; ; {
 		p.wait()
-		if p.time < int(big.Uint16(p.tables[at:])) {
+		next := int(big.Uint16(p.tables[at:]))
+		if p.time < next || next-due <= animated && p.time < last+next-due {
 			continue
 		}
+		due, last = next, p.time
 		routine := int(big.Uint16(p.tables[at+2:])) - routineBase
 		at += 4
 		switch routine {

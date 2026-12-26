@@ -105,6 +105,7 @@ type Engine struct {
 
 	picture *image.Paletted
 	img     *image.RGBA
+	intro   *blend // of the Amiga's intro, while it runs
 }
 
 var _ hostabi.Core = (*Engine)(nil)
@@ -291,12 +292,13 @@ func (e *Engine) Next() int64 { return int64(e.due) + 1 }
 
 func (e *Engine) render() {
 	if p := e.m.Picture(); p != nil {
-		if e.img == nil || e.img.Rect != p.Rect {
-			e.img = image.NewRGBA(p.Rect)
+		if e.intro == nil {
+			e.intro = &blend{}
 		}
-		copy(e.img.Pix, p.Pix)
+		e.intro.change(p, int64(e.due-e.frame()))
 		return
 	}
+	e.intro = nil
 	switch table := e.m.Screen() == dos.Table; {
 	case table && e.wholeTable():
 		e.picture = e.m.VGA.FullTable(e.picture, e.wholeBottom)
@@ -340,7 +342,13 @@ func Shape(p image.Point) image.Point {
 }
 
 // Frame is the last frame; the next Advance reuses it.
-func (e *Engine) Frame() *image.RGBA { return e.notice.Over(&e.noticeFrame, e.img, e.now) }
+func (e *Engine) Frame() *image.RGBA {
+	img := e.img
+	if e.intro != nil {
+		img = e.intro.frame(e.now)
+	}
+	return e.notice.Over(&e.noticeFrame, img, e.now)
+}
 
 func (e *Engine) State() hostabi.State {
 	s := hostabi.State{Tick: e.ticks, Suspended: e.suspended, Mode: modeStartup, MouseActive: e.mousePlunger(), Gamepad: e.pad.connected}

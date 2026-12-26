@@ -53,6 +53,10 @@ program's own list of events and lists of colours, and draws what the copper
 lists say, with the two modes the intro uses: up to 256 colours, and hold and
 modify with 8 planes. A picture is made 50 times a second. The original's
 pictures stand above the middle of a PAL screen; here they are in the middle.
+The original's animation is late after a fade and then rushes to catch up; here
+its pictures keep their distance, and the next pause makes up for it. Where the
+screen's rate is not 50, a refresh shows the mean of the pictures since the last
+one (`internal/engine/blend.go`), so that all of them are seen equally long.
 
 ### The tracks
 
