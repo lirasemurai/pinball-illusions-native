@@ -168,7 +168,7 @@ func convertProgram(version edition, read func(string) ([]byte, error), balls []
 		charRows    = 1446
 	)
 	for _, f := range figures {
-		out["CHOOSER/"+f.name] = slices.Concat(make([]byte, pictureHead), cut(menuHunk, f.at, figureSize))
+		out["CHOOSER/"+f.name] = slices.Concat(make([]byte, pictureHead), cut(menuHunk, f.at+version.figures, figureSize))
 	}
 	// The menu's font has two planes; DOS has four.
 	font := make([]byte, pictureHead, pictureHead+8*charRows)
@@ -219,7 +219,7 @@ func convertProgram(version edition, read func(string) ([]byte, error), balls []
 		return nil, err
 	}
 	if d, err := read("intro.bin"); err == nil {
-		if files, err := introFiles(d); err == nil { // else the game goes without
+		if files, err := introFiles(d, version.intro); err == nil { // else the game goes without
 			maps.Copy(out, files)
 			copy(image[introPictures:], "intro\\CD32.INT\x00")
 			copy(image[introSong:], "intro\\MOD.INT\x00")
@@ -235,7 +235,7 @@ func convertProgram(version edition, read func(string) ([]byte, error), balls []
 }
 
 // introFiles makes the files of the intro.
-func introFiles(d []byte) (map[string][]byte, error) {
+func introFiles(d []byte, by intro.Earlier) (map[string][]byte, error) {
 	const sizeBefore = 4
 	var parts [4][]byte // the program, the pictures, the copper lists and the music
 	for i := range parts {
@@ -253,7 +253,7 @@ func introFiles(d []byte) (map[string][]byte, error) {
 		}
 		parts[i], d = p[sizeBefore:], d[1:]
 	}
-	pictures, err := intro.Pack(parts[0], parts[1], parts[2])
+	pictures, err := intro.Pack(parts[0], parts[1], parts[2], by)
 	if err != nil {
 		return nil, err
 	}

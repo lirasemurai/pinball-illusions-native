@@ -55,13 +55,11 @@ type table struct {
 
 var tables = [...]table{
 	{
-		later:    6,
 		targets:  part{hunkMarks, 0x744, 14},
 		shapes:   []part{{hunkMarks, 0x730, 20}},
 		pictures: []game{{hunkData, 0x8BAA, 0x8BAA + bigPicture, bigPicture}},
 	},
 	{
-		later:   4,
 		targets: part{hunkMarks, 0x622, 8},
 		shapes:  []part{{}}, // none
 		pictures: []game{{hunkData, 0x8786, 0x8786 + bigPicture, bigPicture},
@@ -108,10 +106,7 @@ func convertTable(version edition, no int, program []byte) (files map[string][]b
 	for i, h := range hunks {
 		sources[fmt.Sprint(i)] = h
 	}
-	later := 0
-	if version == floppy {
-		later = t.later
-	}
+	later := version.pictures[no-1]
 	cut := func(hunk, at, size int) []byte {
 		d := hunks[hunk]
 		if at < 0 || size < 0 || at+size > len(d) {

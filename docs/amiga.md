@@ -27,7 +27,10 @@ With the maps of the DOS version put in, every frame of a game is the same as
 there: `TestPlay` in `internal/amiga` plays 8000 frames on each table.
 
 The floppy version has the same tables, pictures, music and maps as the CD32's.
-It has no audio tracks, so all music comes from the modules.
+It has no audio tracks, so all music comes from the modules. The port knows two
+releases of it, 1.5 and 1.6; the CD32's is 1.7. They differ in the programs and
+in where things lie. Small corrections of the rules between them are not kept:
+the port plays all of them by the rules of the DOS version.
 
 ## How the files are made
 
@@ -43,7 +46,7 @@ It has no audio tracks, so all music comes from the modules.
 | `intro.bin` | the intro and its music; without it, or with another, there is no intro |
 
 Most data are the same but for the order of the bytes, and lie elsewhere. The
-lists in `internal/amiga/layout`, for each of the two versions, say which part goes where. They come from
+lists in `internal/amiga/layout`, for each release, say which part goes where. They come from
 `tools/amiga_layout.py`, which compares the two versions:
 
     python3 tools/amiga_layout.py GAME AMIGA build/layout

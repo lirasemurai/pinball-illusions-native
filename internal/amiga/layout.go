@@ -28,7 +28,7 @@ type built struct {
 
 // build puts a DOS file together from the sources.
 func (e edition) build(layout string, sources map[string][]byte) (*built, error) {
-	text, err := fs.ReadFile(layouts, "layout/"+string(e)+"/"+layout+".txt")
+	text, err := fs.ReadFile(layouts, "layout/"+e.name+"/"+layout+".txt")
 	if err != nil {
 		return nil, err
 	}

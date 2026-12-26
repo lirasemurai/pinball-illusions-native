@@ -124,7 +124,6 @@ func TestFloppy(t *testing.T) {
 	if len(got) != len(want) {
 		t.Errorf("%d files, not %d", len(got), len(want))
 	}
-	const texts = 240 // bytes
 	for name, b := range want {
 		differ := 0
 		for i := range min(len(b), len(got[name])) {
@@ -132,8 +131,14 @@ func TestFloppy(t *testing.T) {
 				differ++
 			}
 		}
-		text := name == "ILLUSION.386" || strings.HasSuffix(name, ".BPC")
-		if len(b) != len(got[name]) || differ > 0 && !text || differ > texts {
+		texts := 0 // bytes
+		switch {
+		case name == "ILLUSION.386":
+			texts = 240
+		case strings.HasSuffix(name, ".BPC"):
+			texts = 13
+		}
+		if len(b) != len(got[name]) || differ > texts {
 			t.Errorf("%s: %d bytes, not %d, and %d differ", name, len(got[name]), len(b), differ)
 		}
 	}

@@ -75,14 +75,21 @@ const (
 // parts of the file, each behind its size.
 const parts = 3
 
+// Earlier says how many bytes nearer to its start an older program has things.
+type Earlier struct{ Lists, Routines int }
+
 // Pack makes the file that Play reads: the lists in the program, the pictures
 // and the copper lists.
-func Pack(program, pictures, lists []byte) ([]byte, error) {
-	if len(program) < tablesEnd {
+func Pack(program, pictures, lists []byte, by Earlier) ([]byte, error) {
+	if len(program) < tablesEnd-by.Lists {
 		return nil, errDamaged
 	}
+	tables := slices.Clone(program[eventList-by.Lists : tablesEnd-by.Lists])
+	for at := 2; at < fadeWhite-eventList; at += 4 {
+		big.PutUint16(tables[at:], big.Uint16(tables[at:])+uint16(by.Routines))
+	}
 	var out []byte
-	for _, p := range [parts][]byte{program[eventList:tablesEnd], pictures, lists} {
+	for _, p := range [parts][]byte{tables, pictures, lists} {
 		out = append(big.AppendUint32(out, uint32(len(p))), p...)
 	}
 	return out, Play(out, func(bool) bool { return true }, nil)
