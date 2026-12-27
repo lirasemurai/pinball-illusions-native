@@ -117,7 +117,12 @@ type player struct {
 // Play plays the file. frame is called after every picture, for the first
 // time before there is one, and tells whether to go on; start is true when the
 // music begins. Without an image, nothing is drawn.
-func Play(file []byte, frame func(start bool) bool, img *image.RGBA) (err error) {
+func Play(file []byte, frame func(start bool) bool, img *image.RGBA) error {
+	return play(file, frame, img, func(*player) {})
+}
+
+// play is Play, and gives begin the player before it starts.
+func play(file []byte, frame func(start bool) bool, img *image.RGBA, begin func(*player)) (err error) {
 	defer func() {
 		switch r := recover().(type) {
 		case nil:
@@ -140,6 +145,7 @@ func Play(file []byte, frame func(start bool) bool, img *image.RGBA) (err error)
 	pl := &player{tables: p[0], pictures: p[1], lists: slices.Clone(p[2]), frame: frame, next: animation}
 	pl.video, pl.image = make([]byte, videoSize), img
 	pl.list = pl.lists[blankList:]
+	begin(pl)
 	return pl.play()
 }
 

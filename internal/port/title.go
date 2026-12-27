@@ -2,19 +2,46 @@ package port
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
 	"os"
 	"path/filepath"
+
+	"pinballillusions/internal/amiga/intro"
 )
 
+// amigaTitle is the same picture in a game made from an Amiga version, whose
+// intro shows it at half the height in the middle of the screen.
+func amigaTitle(path string) (*image.RGBA, error) {
+	file, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	half, err := intro.Title(file)
+	if err != nil {
+		return nil, err
+	}
+	const w, h, above = intro.Width / 2, intro.Height, intro.Height / 4
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	for y := range h {
+		for x := range w {
+			img.SetRGBA(x, y, half.RGBAAt(2*x, above+y/2))
+		}
+	}
+	return img, nil
+}
+
 // TitlePicture reads the intro's picture with the game's name from an
-// imported game: 320x240 dots in four planes.
+// imported game: 320x240 dots, in the DOS versions in four planes.
 func TitlePicture(data string) (*image.RGBA, error) {
 	const title, w, h, size = 1, 320, 240, 240 * introRow
 	path := filepath.Join(data, "INTRO", "INTROPIX.MGL")
 	file, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return amigaTitle(filepath.Join(data, "INTRO", "CD32.INT"))
+	}
 	if err != nil {
 		return nil, err
 	}
