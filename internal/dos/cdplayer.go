@@ -18,6 +18,7 @@ type cdPlayer struct {
 	start         int // a sector
 	total, played int // frames of sound
 	muted         bool
+	cuts          int // how often the sound was cut or started
 }
 
 func (p *cdPlayer) Disc() *cdaudio.Disc { return p.player.Disc() }
@@ -27,6 +28,7 @@ func (p *cdPlayer) Playing() bool { return p.played < p.total }
 
 // Stop ends the audio.
 func (p *cdPlayer) Stop() {
+	p.cuts++
 	p.player.Stop()
 	p.track, p.start, p.total, p.played = 0, 0, 0, 0
 }
@@ -61,6 +63,7 @@ func (p *cdPlayer) open() error {
 
 // mute stops the sound but not the count, or goes on with both.
 func (p *cdPlayer) mute(on bool) error {
+	p.cuts++
 	p.muted = on
 	p.player.Stop()
 	return p.open()

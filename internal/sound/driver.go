@@ -98,6 +98,10 @@ type Driver struct {
 	brk       int   // row to go on at in the next pattern, plus 1
 	jumpRow   int   // of a pattern loop, -1 without one
 	delayRows uint8
+
+	// what was mixed last, which a suspended game does not keep
+	heard  [4]heard
+	smooth [4][2]Smooth
 }
 
 // New is a driver as function 0 leaves it.
@@ -549,31 +553,25 @@ func (d *Driver) nextRow() {
 // Render gives the next n stereo frames, 16-bit little-endian.
 func (d *Driver) Render(n int) []byte {
 	out := make([]byte, 4*n)
-	if !d.started || d.paused {
+	on := d.started && !d.paused
+	if !on && d.quiet() {
 		return out
 	}
-	volume := d.heard()
+	volume := d.musicVolume()
 	for i := range n {
-		if d.left == 0 {
-			d.left = tick
-			d.nextTick()
-			volume = d.heard()
+		if on {
+			if d.left == 0 {
+				d.left = tick
+				d.nextTick()
+				volume = d.musicVolume()
+			}
+			d.left--
 		}
-		d.left--
 		var left, right int
 		for k := range d.voices {
-			v := &d.voices[k]
-			effect := v.effect
-			s := d.next(v)
-			switch {
-			case effect:
-				left += s
-				right += s
-			case k == 0 || k == 3:
-				left += s * volume >> 8
-			default:
-				right += s * volume >> 8
-			}
+			l, r := d.tone(k, volume, on)
+			left += l
+			right += r
 		}
 		binary.LittleEndian.PutUint16(out[4*i:], uint16(clip(left)))
 		binary.LittleEndian.PutUint16(out[4*i+2:], uint16(clip(right)))
@@ -581,8 +579,8 @@ func (d *Driver) Render(n int) []byte {
 	return out
 }
 
-// heard is the music's volume as it is mixed.
-func (d *Driver) heard() int {
+// musicVolume is the music's volume as it is mixed.
+func (d *Driver) musicVolume() int {
 	if d.Silent != nil && d.Silent(d.jingle) {
 		return 0
 	}
@@ -591,8 +589,8 @@ func (d *Driver) heard() int {
 
 func clip(v int) int16 { return int16(max(-32768, min(v, 32767))) }
 
-// next is the voice's next sample, at its volume.
-func (d *Driver) next(v *voice) int {
+// next is the voice's next sample, at its volume, and whether it has one.
+func (d *Driver) next(v *voice) (int, bool) {
 	end := len(v.pcm)
 	if v.end > 0 {
 		end = v.end
@@ -602,17 +600,18 @@ func (d *Driver) next(v *voice) int {
 		switch {
 		case v.effect: // the music gets its voice back, silent until a note
 			v.source, v.volume, v.effect = d.saved, 0, false
-			return 0
+			return 0, false
 		case v.end == 0:
-			return 0
+			return 0, false
 		}
 		at = v.start + (at-v.start)%(v.end-v.start)
 		v.pos = uint64(at)<<32 | v.pos&0xFFFFFFFF
 	}
 	if v.do == delay {
-		return 0
+		return 0, false
 	}
-	a, b := int(v.pcm[at]), 0
+	a := int(v.pcm[at])
+	b := a // the last one holds, and then fades
 	switch {
 	case at+1 < end:
 		b = int(v.pcm[at+1])
@@ -621,7 +620,7 @@ func (d *Driver) next(v *voice) int {
 	}
 	s := (a<<16 + (b-a)*int(v.pos>>16&0xFFFF)) * (v.volume >> 8) >> 16
 	v.pos += v.step
-	return s
+	return s, true
 }
 
 // InJingle tells whether a jingle plays.

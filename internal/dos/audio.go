@@ -57,6 +57,10 @@ type Audio struct {
 	again  bool // it was, for a track that repeats
 	rest   int  // frames of the attract mode since the music has stopped
 
+	// the CD's sound, without clicks where it is cut
+	heard  struct{ cuts, volume int }
+	smooth [2]sound.Smooth
+
 	modules [2]string // the files in the driver's slots
 }
 
@@ -105,15 +109,26 @@ func (a *Audio) Close() { a.cd.Stop() }
 // Render gives the next n stereo frames, 16-bit little-endian at sound.Rate.
 func (a *Audio) Render(n int) []byte {
 	out := a.Driver.Render(n)
-	if !a.cd.Playing() {
-		return out
+	now := a.heard
+	now.cuts, now.volume = a.cd.cuts, a.volume
+	var cd []byte
+	if a.cd.Playing() {
+		cd = a.cd.Render(n)
 	}
-	cd := a.cd.Render(n)
-	if a.silent(a.event) {
+	if cd == nil || a.silent(a.event) {
+		now.volume = 0
+	}
+	jump := now != a.heard
+	a.heard = now
+	if now.volume == 0 && a.smooth[0].Quiet() && a.smooth[1].Quiet() {
 		return out
 	}
 	for i := 0; i < len(out); i += 2 {
-		s := int(int16(binary.LittleEndian.Uint16(out[i:]))) + int(int16(binary.LittleEndian.Uint16(cd[i:])))*a.volume/255
+		s := 0
+		if now.volume != 0 {
+			s = int(int16(binary.LittleEndian.Uint16(cd[i:]))) * now.volume / 255
+		}
+		s = a.smooth[i/2&1].Next(s, jump && i < 4) + int(int16(binary.LittleEndian.Uint16(out[i:])))
 		binary.LittleEndian.PutUint16(out[i:], uint16(int16(max(-32768, min(s, 32767)))))
 	}
 	return out
