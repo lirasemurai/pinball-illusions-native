@@ -1,43 +1,5 @@
 package sound
 
-// fade is how many frames a jump of the sound is spread over, 5 ms.
-const fade = Rate / 200
-
-// fading goes from 1<<16 to 0, flat at both ends.
-var fading = func() (f [fade]int) {
-	for i := range f {
-		x := float64(fade-i) / fade
-		f[i] = int(x * x * (3 - 2*x) * (1 << 16))
-	}
-	return f
-}()
-
-// Smooth takes the clicks out of a sound that is cut off, starts in the middle
-// of a wave or changes its volume at once: it goes on from the last value and
-// fades the difference out. The new sound itself starts without a delay.
-type Smooth struct {
-	last, rest int
-	at         int // in fading, plus 1; 0 when there is nothing to fade
-}
-
-// Next is the sound's next value; jump tells that v does not follow the last.
-func (s *Smooth) Next(v int, jump bool) int {
-	if jump {
-		s.rest, s.at = s.last-v, 1
-	}
-	if s.at > 0 {
-		v += s.rest * fading[s.at-1] >> 16
-		if s.at++; s.at > fade {
-			s.at = 0
-		}
-	}
-	s.last = v
-	return v
-}
-
-// Quiet tells whether silence can go on without Next.
-func (s *Smooth) Quiet() bool { return s.last == 0 && s.at == 0 }
-
 // heard is what a voice played last. The voice jumps where it does not go on
 // from there.
 type heard struct {

@@ -8,6 +8,8 @@ package sound
 import (
 	"encoding/binary"
 	"fmt"
+
+	"github.com/voobrazimoe/pinball-fantasies-native/trilogy/modplayer"
 )
 
 const (
@@ -101,7 +103,7 @@ type Driver struct {
 
 	// what was mixed last, which a suspended game does not keep
 	heard  [4]heard
-	smooth [4][2]Smooth
+	smooth [4][2]modplayer.Smooth
 }
 
 // New is a driver as function 0 leaves it.

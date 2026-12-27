@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/voobrazimoe/pinball-fantasies-native/trilogy/cdaudio"
+	"github.com/voobrazimoe/pinball-fantasies-native/trilogy/modplayer"
 	"github.com/voobrazimoe/pinball-fantasies-native/trilogy/music"
 
 	"pinballillusions/internal/sound"
@@ -59,7 +60,7 @@ type Audio struct {
 
 	// the CD's sound, without clicks where it is cut
 	heard  struct{ cuts, volume int }
-	smooth [2]sound.Smooth
+	smooth [2]modplayer.Smooth
 
 	modules [2]string // the files in the driver's slots
 }

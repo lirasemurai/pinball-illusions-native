@@ -78,13 +78,3 @@ func TestNoClicks(t *testing.T) {
 		})
 	}
 }
-
-// TestSmoothAttack wants a note after silence to be as it is in the module.
-func TestSmoothAttack(t *testing.T) {
-	var s Smooth
-	for i, v := range []int{0, 5000, -5000, 3000} {
-		if got := s.Next(v, i == 0); got != v {
-			t.Fatalf("value %d is %d, not %d", i, got, v)
-		}
-	}
-}

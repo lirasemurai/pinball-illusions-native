@@ -34,7 +34,7 @@ the middle.
 
 Where a voice is cut off, starts in the middle of a wave or changes its volume
 at once, the sound would jump, which is heard as a click, most of all in
-headphones. `internal/sound/smooth.go` goes on from the last value there and
+headphones. The shared `modplayer.Smooth` goes on from the last value there and
 fades the difference out in 5 ms; the new note itself starts without a delay.
 The same is done where a CD track starts, stops or changes its volume.
 
