@@ -417,6 +417,14 @@ func (m *Machine) Waiting() bool {
 func (m *Machine) Paused() bool { return m.game != nil && m.game.Paused }
 func (m *Machine) Asking() bool { return m.game != nil && m.game.Asking }
 
+// Shake is how many pixels a nudge moves the picture of a table left and up.
+func (m *Machine) Shake() (x, y int) {
+	if m.game == nil {
+		return 0, 0
+	}
+	return m.game.ShakeX, m.game.ShakeY
+}
+
 // Tables is how many tables this version of the game has.
 func (m *Machine) Tables() int { return int(m.C.Mem[Base+menuTables]) }
 

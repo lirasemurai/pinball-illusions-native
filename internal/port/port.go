@@ -27,6 +27,11 @@ type Game struct {
 	// whether to leave.
 	Paused, Asking bool
 
+	// ShakeX and ShakeY are how many pixels the picture on the screen is
+	// moved left and up by a nudge; liftY is the same for the next one.
+	ShakeX, ShakeY int
+	liftY          int
+
 	// AtRest, if set, runs whenever a table goes on with the routine of its
 	// state: what is not in the program's memory then is in Archive.
 	AtRest func()

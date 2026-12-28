@@ -267,15 +267,19 @@ func (g *Game) moveScreen() {
 	g.p8(frameDone, 0xFF)
 	nudge := g.s16(g.vars() + nudgeX)
 	start := g.d16(displayStart)
+	g.ShakeX, g.ShakeY = 0, g.liftY
 	switch {
 	case g.d8(optionMode) != mode320:
 		if nudge != 0 {
 			start += tableRow
+			g.ShakeY++
 		}
 	case nudge > 0:
 		g.attribute(panning, 6)
+		g.ShakeX = 1
 	case nudge < 0:
 		g.attribute(panning, 2)
+		g.ShakeX = -1
 	default:
 		g.attribute(panning, 4)
 	}

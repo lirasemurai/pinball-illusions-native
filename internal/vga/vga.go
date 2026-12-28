@@ -221,8 +221,9 @@ const (
 )
 
 // FullTable draws the whole table, with the display above or below it, into img
-// like Picture.
-func (v *VGA) FullTable(img *image.Paletted, below bool) *image.Paletted {
+// like Picture. A nudge moves the table left and up by so many pixels, but not
+// the display.
+func (v *VGA) FullTable(img *image.Paletted, below bool, left, up int) *image.Paletted {
 	size := image.Rect(0, 0, TableWidth, TableLines+DisplayLines)
 	if img == nil || img.Rect != size {
 		img = image.NewPaletted(size, make(color.Palette, 256))
@@ -233,12 +234,20 @@ func (v *VGA) FullTable(img *image.Paletted, below bool) *image.Paletted {
 		display, table = TableLines, 0
 	}
 	for y := range size.Dy() {
-		row := (y - table + tableAt) * tablePitch
-		if y >= display && y < display+DisplayLines {
-			row = (y - display) * tablePitch
-		}
 		line := img.Pix[y*img.Stride:][:TableWidth]
-		v.unchained(line, row, 0)
+		if y >= display && y < display+DisplayLines {
+			v.unchained(line, (y-display)*tablePitch, 0)
+			continue
+		}
+		at := y - table + up
+		if at < 0 || at >= TableLines {
+			clear(line)
+			continue
+		}
+		v.unchained(line, (at+tableAt)*tablePitch, left)
+		// what is beyond the table's edge belongs to another line
+		clear(line[:min(max(-left, 0), TableWidth)])
+		clear(line[TableWidth-min(max(left, 0), TableWidth):])
 	}
 	return img
 }

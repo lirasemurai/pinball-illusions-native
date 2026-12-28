@@ -304,7 +304,8 @@ func (e *Engine) render() {
 	e.intro = nil
 	switch table := e.m.Screen() == dos.Table; {
 	case table && e.wholeTable():
-		e.picture = e.m.VGA.FullTable(e.picture, e.wholeBottom)
+		x, y := e.m.Shake()
+		e.picture = e.m.VGA.FullTable(e.picture, e.wholeBottom, x, y)
 	case table && e.matrixTop:
 		e.picture = e.m.VGA.PictureSwapped(e.picture)
 	default:

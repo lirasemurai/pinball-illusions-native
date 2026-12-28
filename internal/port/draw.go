@@ -79,6 +79,7 @@ func (g *Game) scrollTo(top uint16) {
 	v := g.vars()
 	g.p16(v+seenTop, top)
 	g.p16(v+seenShown, top)
+	g.liftY = int(g.s16(v + shiftY))
 	g.p16(displayStart, (top+g.d16(v+shiftY))*tableRow+tableStart)
 }
 
