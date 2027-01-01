@@ -1,0 +1,39 @@
+name: iOS engine check
+on:
+  push:
+    branches: [ios-engine-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Compile device archive and verify C header
+        env:
+          GOOS: ios
+          GOARCH: arm64
+          CGO_ENABLED: "1"
+        run: |
+          set -euo pipefail
+          export CC="$(xcrun --sdk iphoneos --find clang)"
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          flags="-target arm64-apple-ios16.0 -isysroot $sdk"
+          export CGO_CFLAGS="$flags" CGO_LDFLAGS="$flags"
+          mkdir -p build/ios
+          go build -trimpath -buildvcs=false -buildmode=c-archive -o build/ios/engine.a ./cmd/piengine
+          test -s build/ios/engine.h
+          xcrun lipo build/ios/engine.a -verify_arch arm64
+          "$CC" -target arm64-apple-ios16.0 -isysroot "$sdk" -x c -fsyntax-only build/ios/engine.h
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-arm64-engine
+          path: build/ios/engine.*
+          retention-days: 7
