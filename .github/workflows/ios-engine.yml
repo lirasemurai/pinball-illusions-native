@@ -41,8 +41,42 @@ jobs:
           grep -E '[[:space:]]_pf_engine_abi_version$' "$RUNNER_TEMP/symbols.txt"
           xcrun lipo build/ios/engine.a -verify_arch arm64
           xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -isysroot "$sdk" -x c -fsyntax-only build/ios/engine.h
+      - name: Link and package unsigned iPhone and iPad app
+        env:
+          APP: PinballIllusions
+          TITLE: Pinball Illusions
+          ILLUSIONS: "1"
+        run: |
+          set -euxo pipefail
+          bundle="Payload/$APP.app"
+          mkdir -p "$bundle"
+          xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -fobjc-arc -fblocks -O2 -DILLUSIONS="$ILLUSIONS" -Ibuild/ios hosts/ios/main.m build/ios/engine.a \
+            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -framework UniformTypeIdentifiers \
+            -framework AVFoundation -framework AVFAudio -framework AudioToolbox -framework Security -framework CoreFoundation \
+            -framework SystemConfiguration -lresolv -lz -o "$bundle/$APP"
+          python3 - <<'PY'
+          import os, plistlib
+          app=os.environ['APP']
+          orientations=['UIInterfaceOrientation'+v for v in ['Portrait','LandscapeLeft','LandscapeRight']]
+          info=dict(CFBundleIdentifier='com.lirasemurai.'+app.lower(), CFBundleName=app,
+            CFBundleDisplayName=os.environ['TITLE'], CFBundleExecutable=app, CFBundlePackageType='APPL',
+            CFBundleShortVersionString='0.1.0', CFBundleVersion=os.environ['GITHUB_RUN_NUMBER'],
+            CFBundleInfoDictionaryVersion='6.0', MinimumOSVersion='16.0', UIDeviceFamily=[1,2],
+            CFBundleSupportedPlatforms=['iPhoneOS'], LSRequiresIPhoneOS=True, UILaunchScreen={},
+            UIRequiredDeviceCapabilities=['arm64'], UISupportedInterfaceOrientations=orientations,
+            UIRequiresFullScreen=True, UIStatusBarHidden=True)
+          with open(f'Payload/{app}.app/Info.plist','wb') as f: plistlib.dump(info,f)
+          PY
+          plutil -lint "$bundle/Info.plist"
+          xcrun lipo "$bundle/$APP" -verify_arch arm64
+          xcrun vtool -show-build "$bundle/$APP" | grep -E 'platform +IOS$'
+          test -x "$bundle/$APP"
+          zip -qr "$APP.ipa" Payload
+          unzip -t "$APP.ipa"
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-arm64-engine
-          path: build/ios/engine.*
-          retention-days: 7
+          name: PinballIllusions-unsigned
+          path: PinballIllusions.ipa
+          if-no-files-found: error
+          retention-days: 30
