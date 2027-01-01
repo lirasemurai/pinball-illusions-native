@@ -22,14 +22,31 @@ jobs:
           GOARCH: arm64
           CGO_ENABLED: "1"
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           export CC="$(xcrun --sdk iphoneos --find clang)"
           sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
           flags="-target arm64-apple-ios16.0 -isysroot $sdk"
           export CGO_CFLAGS="$flags" CGO_LDFLAGS="$flags"
           mkdir -p build/ios
           go build -trimpath -buildvcs=false -buildmode=c-archive -o build/ios/engine.a ./cmd/piengine
-          test -s build/ios/engine.h
+          test -s build/ios/engine.a
+      - name: Verify ARM64 symbols and shared trilogy header
+        run: |
+          set -euxo pipefail
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          shared="$(go list -m -f '{{.Dir}}' github.com/voobrazimoe/pinball-fantasies-native/trilogy)"
+          test -n "$shared"
+          cp "$shared/hostabi/abi.h" build/ios/engine.h
+          xcrun nm -gU build/ios/engine.a > "$RUNNER_TEMP/symbols.txt"
+          grep -E '[[:space:]]_pf_engine_abi_version
+          xcrun lipo build/ios/engine.a -verify_arch arm64
+          xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -isysroot "$sdk" -x c -fsyntax-only build/ios/engine.h
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-arm64-engine
+          path: build/ios/engine.*
+          retention-days: 7
+ "$RUNNER_TEMP/symbols.txt"
           xcrun lipo build/ios/engine.a -verify_arch arm64
           "$CC" -target arm64-apple-ios16.0 -isysroot "$sdk" -x c -fsyntax-only build/ios/engine.h
       - uses: actions/upload-artifact@v4
