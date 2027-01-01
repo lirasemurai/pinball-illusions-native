@@ -38,17 +38,9 @@ jobs:
           test -n "$shared"
           cp "$shared/hostabi/abi.h" build/ios/engine.h
           xcrun nm -gU build/ios/engine.a > "$RUNNER_TEMP/symbols.txt"
-          grep -E '[[:space:]]_pf_engine_abi_version
+          grep -E '[[:space:]]_pf_engine_abi_version$' "$RUNNER_TEMP/symbols.txt"
           xcrun lipo build/ios/engine.a -verify_arch arm64
           xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -isysroot "$sdk" -x c -fsyntax-only build/ios/engine.h
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-arm64-engine
-          path: build/ios/engine.*
-          retention-days: 7
- "$RUNNER_TEMP/symbols.txt"
-          xcrun lipo build/ios/engine.a -verify_arch arm64
-          "$CC" -target arm64-apple-ios16.0 -isysroot "$sdk" -x c -fsyntax-only build/ios/engine.h
       - uses: actions/upload-artifact@v4
         with:
           name: ios-arm64-engine
